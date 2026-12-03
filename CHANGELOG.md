@@ -3,6 +3,11 @@
 This file carries the history of the 白い熊 Commons fork. Upstream Fossify Commons keeps no changelog file;
 its releases are listed at https://github.com/FossifyOrg/Commons/releases.
 
+## 白い熊 Commons 7.1.3-sk5 — 2026-12-03
+
+- **The action of a snackbar is a pill of normal height that stands clear inside the bar** — as tall as its text plus the pill’s usual padding (18 dp at the sides, 9 dp above and below), with 6 dp between it and the bar on every side — instead of a pill as tall as the bar that touched the bar’s frame at the top, the bottom and the end. Done once, where the button is inflated, so every `Snackbar` of every app has it without calling anything. Under `BaseConfig.pillDialogButtons` only.
+- Published as `org.fossify:commons:7.1.3-sk5`.
+
 ## 白い熊 Commons 7.1.3-sk4 — 2026-11-26
 
 - **The two switch rows of the blocked-numbers screen are as tall as their content** — the switch or the text, with 2 dp above and below — instead of Material’s 56 dp list item. Under `BaseConfig.pillDialogButtons` only.

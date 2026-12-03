@@ -55,8 +55,42 @@ class FamilyViewInflater : MaterialComponentsViewInflater() {
             if (context.baseConfig.pillDialogButtons && attrs.getAttributeValue(ANDROID_NS, "background") == null) {
                 (this as? com.google.android.material.button.MaterialButton)?.backgroundTintList = null
                 background = context.pillDrawable(context.uiColor(UiRole.BUTTON_FRAME), context.uiColor(UiRole.BUTTON_GROUND), false)
+                if (id == com.google.android.material.R.id.snackbar_action) sizeSnackbarAction()
             }
         }
+
+    // shiroikuma (7.1.3-sk5): a snackbar's action. Material lays it out as a text button — 48 dp at least,
+    // flush with the bar's top, bottom and end — which was invisible while it had no outline; as a pill it
+    // stood as tall as the bar and touched the bar's frame. Here it is as tall as its text plus the pill's
+    // usual padding, and keeps a margin to the bar on every side. The margins need the layout params, which
+    // exist only once the button is in its parent, hence the attach listener.
+    private fun AppCompatButton.sizeSnackbarAction() {
+        val density = resources.displayMetrics.density
+        val padH = (SNACKBAR_ACTION_PAD_H_DP * density).toInt()
+        val padV = (SNACKBAR_ACTION_PAD_V_DP * density).toInt()
+        (this as? com.google.android.material.button.MaterialButton)?.apply {
+            insetTop = 0
+            insetBottom = 0
+        }
+        stateListAnimator = null
+        elevation = 0f
+        setPadding(padH, padV, padH, padV)
+        minHeight = 0
+        minimumHeight = 0
+        addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                val params = view.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return
+                val margin = (SNACKBAR_ACTION_MARGIN_DP * density).toInt()
+                params.topMargin = margin
+                params.bottomMargin = margin
+                params.marginStart = margin
+                params.marginEnd = margin
+                view.layoutParams = params
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {}
+        })
+    }
 
     override fun createEditText(context: Context, attrs: AttributeSet?): AppCompatEditText =
         super.createEditText(context, attrs).apply { styleField() }
@@ -141,6 +175,11 @@ class FamilyViewInflater : MaterialComponentsViewInflater() {
     private companion object {
         const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
         const val APP_NS = "http://schemas.android.com/apk/res-auto"
+
+        // The pill's usual padding (as on a dialog button), and the gap between a snackbar's action and the bar.
+        const val SNACKBAR_ACTION_PAD_H_DP = 18
+        const val SNACKBAR_ACTION_PAD_V_DP = 9
+        const val SNACKBAR_ACTION_MARGIN_DP = 6
 
         // Pictures that carry their own colours, told by their resource names.
         val PICTURE_MARKS = listOf("_rect_", "ic_launcher", "ic_flag_", "ic_file_", "_tinted_", "_color")

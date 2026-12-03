@@ -182,7 +182,7 @@ replayed onto the `7.1.3` tag, published as `7.1.3-sk1`. What the new base chang
 - `CustomizationActivity` and `.github/` came back modified upstream and are deleted again.
 - Apps pinned to `6.1.6-skN` are unaffected until they move their pin; their AARs stay in `~/.m2`.
 
-Current on this line: `7.1.3-sk4`.
+Current on this line: `7.1.3-sk5`.
 
 ## Japanese is complete — keep it so (`7.1.3-sk2`, 2026-11-23)
 
@@ -350,3 +350,13 @@ black-yellow skill”. Everything here is under `BaseConfig.pillDialogButtons`; 
   family's look, a plain row as tall as its content with 2 dp above and below, not a 56 dp `ListItem`.
 
 Not checked on a device. **Re-apply when rebasing.**
+
+## A snackbar's action is a normal-height pill, clear of the bar (`7.1.3-sk5`, 2026-12-03)
+
+白い熊, on メッセージ's undo bar: “it shouldn't be tall and shouldn't touch the outer box.” `FamilyViewInflater`
+gives every inflated button the pill, the snackbar's action (`com.google.android.material.R.id.snackbar_action`)
+included, and Material lays that one out 48 dp tall and flush with the bar. `createButton` now recognises it
+by its id (`sizeSnackbarAction`): no minimum height, no insets, the pill's usual 18 × 9 dp padding, and a 6 dp
+margin on every side (set in an attach listener — the layout params exist only once the button is in its
+parent). Apps call nothing. Under `BaseConfig.pillDialogButtons` only. Not checked on a device.
+**Re-apply when rebasing.**
