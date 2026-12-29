@@ -1,21 +1,36 @@
-# Changelog
+# Changelog — 白い熊 Commons
 
-This file carries the history of the 白い熊 Commons fork. Upstream Fossify Commons keeps no changelog file;
-its releases are listed at https://github.com/FossifyOrg/Commons/releases.
+The history of the 白い熊 fork of Fossify Commons, newest on top. A version is `<upstream tag>-sk<N>`:
+the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
+changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
-## 白い熊 Commons 7.1.3-sk5 — 2026-12-03
+## 7.1.3-sk5 — 2026-12-03
+
+### 白い熊 Commons
 
 - **The action of a snackbar is a pill of normal height that stands clear inside the bar** — as tall as its text plus the pill’s usual padding (18 dp at the sides, 9 dp above and below), with 6 dp between it and the bar on every side — instead of a pill as tall as the bar that touched the bar’s frame at the top, the bottom and the end. Done once, where the button is inflated, so every `Snackbar` of every app has it without calling anything. Under `BaseConfig.pillDialogButtons` only.
 - Published as `org.fossify:commons:7.1.3-sk5`.
 
-## 白い熊 Commons 7.1.3-sk4 — 2026-11-26
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
+## 7.1.3-sk4 — 2026-11-26
+
+### 白い熊 Commons
 
 - **The two switch rows of the blocked-numbers screen are as tall as their content** — the switch or the text, with 2 dp above and below — instead of Material’s 56 dp list item. Under `BaseConfig.pillDialogButtons` only.
 - Published as `org.fossify:commons:7.1.3-sk4`.
 
-## 白い熊 Commons 7.1.3-sk3 — 2026-11-26
+### Upstream Fossify Commons 7.1.3
 
-### The blocked-numbers screen, in the family's look
+Unchanged — the base is still `7.1.3`.
+
+## 7.1.3-sk3 — 2026-11-26
+
+### 白い熊 Commons
+
+#### The blocked-numbers screen, in the family's look
 
 - **The list sits in an outlined box** that fills the rest of the screen, with “Blocked numbers (N)” on its top edge; the numbers scroll inside it.
 - **Rows are as tall as their text** — no 56 dp list item, no 48 dp touch box round the ⋮ — with a hairline between them and every second row faintly tinted.
@@ -28,44 +43,58 @@ its releases are listed at https://github.com/FossifyOrg/Commons/releases.
 - All of it only under `BaseConfig.pillDialogButtons`; with it off the screen is stock.
 - Published as `org.fossify:commons:7.1.3-sk3`.
 
-## 白い熊 Commons 7.1.3-sk2 — 2026-11-23
+### Upstream Fossify Commons 7.1.3
 
-### Japanese, complete
+Unchanged — the base is still `7.1.3`.
+
+## 7.1.3-sk2 — 2026-11-23
+
+### 白い熊 Commons
+
+#### Japanese, complete
 
 - **The 16 strings that Commons 7 added without a Japanese entry are translated** — the rating and donation prompts, “Other help” and the introduction on the contributors screen, five language names (Breton, Chuvash, Gujarati, Kabyle, Latvian) and six third-party library titles. An app set to 日本語 no longer shows English lines between Japanese ones.
 - The key sets of `values` and `values-ja` now match, strings that are not translatable excepted.
 - Published as `org.fossify:commons:7.1.3-sk2`.
 
-## 白い熊 Commons 7.1.3-sk1 — 2026-11-22
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
+## 7.1.3-sk1 — 2026-11-22
+
+### 白い熊 Commons
 
 Built on Fossify Commons `7.1.3`. Everything since `6.1.6-sk19`; the `-skN` counter restarts with the new base.
 
-### The new base
+#### The new base
 
 - **Every patch of `6.1.6-sk1`–`sk19` replayed onto the upstream `7.1.3` tag** — the anti-tamper removal, the fork-package fixes, the colour roles and the single theme, the date and time pickers, the pills, switches and floating button, swipe to call and the call formats, `Contact.extra`, private contacts from the 白い熊 連絡先 provider, the themed toasts. Nothing of the fork’s own behaviour changes.
 - Published as `org.fossify:commons:7.1.3-sk1`. First consumer: 白い熊 メッセージ, for its move to upstream Messages 1.10.3.
 - The `6.1.6` line stays alive as the branch `custom-6.1.6`, frozen at `6.1.6-sk19`, for the apps whose upstream has not moved to Commons 7. Their AARs stay in `~/.m2`, and an app pinned to `6.1.6-skN` is unaffected until it moves its pin.
 
-### No timed support prompt
+#### No timed support prompt
 
 - Commons 7 added `extensions/SupportPrompt.kt`: a rating prompt after 5 days on Play builds, a donation prompt after 10 days elsewhere. **`showAutomaticSupportPromptIfEligible()` is a no-op in this fork** — both call sites (`Activity.kt`, the Compose `ActivityExtensions.kt`) still call it and nothing is shown.
 
-### What Commons 7 brings and takes away
+#### Removed again after the rebase
+
+- `CustomizationActivity` (*Customize colors*), which came back modified upstream — the colour roles replace it.
+- `.github/` (workflows and dependabot), which every upstream tag reintroduces — this fork is built locally and runs no CI.
+
+### Upstream Fossify Commons 7.1.3 (everything after 6.1.6)
 
 - **The “thank you” feature locks are gone upstream**: `FeatureLockedDialog`, `UpgradeToProDialog`, `dialog_feature_locked.xml`, `isOrWasThankYouInstalled`, `addLockedLabelIfNeeded`. The fork’s edits to those files (the pill buttons and roles of sk12–sk18 there) are dropped with them. **An app that still calls them must follow its own upstream’s “migrate to commons 7” change before moving its pin.**
 - The `hide_google_relations` bool is replaced by `is_google_play_build`, with the opposite meaning.
 - Upstream’s simplified support prompts and app flags, the Compose “thank you” row, the storage-unit customization, more library licence metadata, the purchase and translation help links corrected, an unsafe `List`-to-`ArrayList` cast removed, the Glide Compose library dropped, and the translations of 6.1.6 → 7.1.3.
 
-### Removed again after the rebase
+## 6.1.6-sk19 — 2026-11-21
 
-- `CustomizationActivity` (*Customize colors*), which came back modified upstream — the colour roles replace it.
-- `.github/` (workflows and dependabot), which every upstream tag reintroduces — this fork is built locally and runs no CI.
-
-## 白い熊 Commons 6.1.6-sk19 — 2026-11-21
+### 白い熊 Commons
 
 Built on Fossify Commons `6.1.6`. Everything since `6.1.6-sk6`.
 
-### Colours (sk18)
+#### Colours (sk18)
 
 - **Every colour is a role, and none is written in XML.** `helpers/UiRoles.kt` holds `UiRole` — foundation (background, accent, text), text and links, text fields, spinners and sliders, buttons and the floating button, dialogs, pickers, switches, check boxes and radio buttons, menus, lists and the scroll thumb, system bars, toolbar, action bar, bottom bar, search bar, toasts. Black `#000000` and yellow `#FFFF00` are written once as the defaults; every other default is derived from the three foundation roles. API: `uiColor`, `uiDefaultColor`, `isUiColorSet`, `setUiColor`, `resetUiColor`, `resetAllUiColors`; stored under `ui_role_<key>`; labels in English and Japanese.
 - Removed: `colors.xml`, the `md_` palette arrays, the per-colour, white and system-dynamic themes (about 200 styles), 34 coloured shape drawables, `CustomizationActivity` (*Customize colors*), the line colour picker, the app-icon colour switching. One theme remains, `AppTheme.Base`; its only colour is the black window background the platform draws before any code runs.
@@ -75,39 +104,45 @@ Built on Fossify Commons `6.1.6`. Everything since `6.1.6-sk6`.
 - The Compose theme is a single scheme built from the roles.
 - `dialogBorderColor`, `switchOffColor` and `dialogWarningColor` are aliases of their roles; the old theme predicates always answer false.
 
-### Pickers (sk18–sk19)
+#### Pickers (sk18–sk19)
 
 - `views/FamilyDatePicker`: a month grid drawn in code — a ring on the chosen day, a short line under today, arrow pills, the year stepping by 1 and by 10 — each part from its own `PICKER_*` role. sk19: `firstDayOfWeek`, and `showDays` / `showMonth` for month-only and year-only forms.
 - `views/FamilyTimePicker` (sk19): hour and minute columns with arrow pills that keep stepping while held (minutes by five), a tap on the minutes rounds to the next five, an AM / PM pill in the 12-hour form; roles for digits, separator and AM / PM.
 
-### The family’s look (sk12, sk15–sk17)
+#### The family’s look (sk12, sk15–sk17)
 
 - Pill-shaped dialog buttons, opt-in through `pillDialogButtons` (sk12).
 - Destructive confirmations drawn in their own colour; the pill look on the library’s own Compose screens (sk15) and tight rows with bold underlined headings (sk16).
 - The outlined switch (`FamilySwitchDrawable`: a round outline with a solid dot) and the outlined floating button (sk17).
 
-### Swipe to call and call formats (sk13–sk14, sk17)
+#### Swipe to call and call formats (sk13–sk14, sk17)
 
 - `SwipeToCallCallback`, `RecyclerView.setupSwipeToCall` / `removeSwipeToCall`, and the call-log formats (`CallFormats.kt`: time, duration, imperial date, kanji numerals), shared by the dialer and Contacts (sk13).
 - Each side can be switched off and given its own mark, colour, glyph and label (sk14).
 - A grid tile swipes inside its own cell (sk17).
 
-### Contacts (sk7, sk10–sk11)
+#### Contacts (sk7, sk10–sk11)
 
 - A contact with a stale source is imported into local storage (sk7).
 - `getMyContactsCursor()` reads private contacts from the 白い熊 連絡先 provider before the stock authority (sk10).
 - `Contact.extra`: reading, relations, SIP addresses, organization details, event labels, send-to-voicemail and every unknown data row, kept in the contact itself in both stores; private database migration 3 → 4 (sk11).
 
-### Chrome (sk8–sk9)
+#### Chrome (sk8–sk9)
 
 - The black / yellow contextual action bar for the list adapter too (sk8).
 - Theme-styled toasts from receivers and services while the app is on screen (sk9).
 
-### Packaging
+#### Packaging
 
 - Published to mavenLocal as `org.fossify:commons:6.1.6-sk19`. Consumers: 連絡先 and 電話 (sk18), 予定表 and メッセージ (sk19).
 
-## 白い熊 Commons 6.1.6-sk6 — 2026-07-16
+### Upstream Fossify Commons 6.1.6
+
+Unchanged — the base is still `6.1.6`.
+
+## 6.1.6-sk6 — 2026-07-16
+
+### 白い熊 Commons
 
 First published release, built on Fossify Commons `6.1.6`.
 
@@ -117,3 +152,7 @@ First published release, built on Fossify Commons `6.1.6`.
 - **sk4–sk5** — the contextual action bar and popup menus in black with the accent.
 - **sk6** — theme-styled toasts.
 - Upstream GitHub Actions and Dependabot removed.
+
+### Upstream Fossify Commons 6.1.6
+
+The base of the first release of this fork.
