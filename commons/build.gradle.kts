@@ -12,7 +12,22 @@ plugins {
 }
 
 group = "org.fossify"
-version = findProperty("VERSION")?.toString() ?: System.getenv("VERSION") ?: "1.0.0"
+// 白い熊: the version is <upstream tag>-sk<BUILD_NUMBER>, never typed on the command line. The tag is the
+// upstream release tag this branch stands on, read from git; the counter is BUILD_NUMBER in the tracked
+// gradle.properties, raised by ./publish.sh. -PVERSION still overrides, for a build outside our flow.
+val upstreamTag: String = providers.exec {
+    commandLine("git", "describe", "--tags", "--abbrev=0", "--match", "[0-9]*", "--exclude", "*-sk*", "HEAD")
+}.standardOutput.asText.get().trim()
+version = findProperty("VERSION")?.toString() ?: System.getenv("VERSION")
+    ?: "$upstreamTag-sk${property("BUILD_NUMBER")}"
+
+// 白い熊: a published -sk<N> is never overwritten — apps pin it, and a change after publishing is the next N.
+tasks.withType<PublishToMavenLocal>().configureEach {
+    val published = File(System.getProperty("user.home"), ".m2/repository/org/fossify/commons/$version")
+    doFirst {
+        check(!published.exists()) { "$published exists already — a published version is never overwritten." }
+    }
+}
 
 android {
     namespace = "org.fossify.commons"
