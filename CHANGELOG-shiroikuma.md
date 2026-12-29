@@ -4,6 +4,21 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk6 — 2026-12-29
+
+### 白い熊 Commons
+
+- **No change to the library’s code** — this version proves the new way of publishing, and an app gains nothing by raising its pin to it.
+- **The version is no longer typed on the command line.** The build composes it from the upstream release tag the branch stands on, read from git, and from the counter `BUILD_NUMBER` in the tracked `gradle.properties`.
+- **`./publish.sh`** raises the counter by one and publishes to mavenLocal. It, and the build itself, refuse to publish over a version that already exists in `~/.m2`.
+- This file is now `CHANGELOG-shiroikuma.md`, in the form shared by all 白い熊 repositories.
+- The mirror branch `main` stands at the upstream tag `7.1.3`.
+- Published as `org.fossify:commons:7.1.3-sk6`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk5 — 2026-12-03
 
 ### 白い熊 Commons
