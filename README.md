@@ -8,7 +8,7 @@ A fork of [Fossify Commons](https://github.com/FossifyOrg/Commons) with **major 
 
 Consumed from **mavenLocal** by the 白い熊 forks (denwa, messeji, renrakusaki, yotehyo, …) as `org.fossify:commons:<upstream>-skN`. Two lines are kept: `7.1.3-skN` on branch `custom`, and `6.1.6-skN` on branch `custom-6.1.6` for the apps whose upstream has not moved to Commons 7 yet.
 
-**📥 Latest release: [`7.1.3-sk5`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
+**📥 Latest release: [`7.1.3-sk6`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
 
 </div>
 
@@ -32,9 +32,11 @@ The platform pickers take their colours from theme attributes with no setter. `F
 
 ---
 
-## 💊 Pills, outlined switches, red for what deletes (sk12, sk15–sk17)
+## 💊 Pills, outlined switches, red for what deletes (sk12, sk15–sk17, 7.1.3-sk3–sk5)
 
 Opt-in through `pillDialogButtons`: dialog buttons are outlined pills (thick frame for the main action), the switch is a round outline with a solid dot, the floating button is never a filled slab, and a confirmation that deletes is drawn in the destructive role. The library’s own Compose screens wear the same look.
+
+On Commons 7 the same look reaches further: Compose menus are pill menus (`FamilyDropdownMenu`, `FamilyMenuRow` — full-width outlined rows with the icon inside), the blocked-numbers screen is an outlined box of tight rows, in two columns on a wide screen, and the action of every snackbar is a pill of normal height that stands clear inside the bar.
 
 ---
 
