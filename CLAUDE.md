@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 the shared library behind the Fossify app family. It exists so the `shiroikuma-*` app forks (which
 install under `shiroikuma.*` ids rather than `org.fossify.*`) work correctly. Two kinds of patch:
 
-1. **Remove Commons' anti-tamper checks** — upstream Commons 6.1.x shows a "You are using a fake version
+1. **Remove Commons' anti-tamper checks** — upstream Commons shows a "You are using a fake version
    of the app…" dialog, and breaks the "Customize colors" screen, whenever `packageName` does not start
    with `org.fossify.`. This fork deletes that machinery (see "The anti-tamper patch" below).
 2. **Fork-package compatibility fixes** — other spots where Commons hard-codes the `org.fossify.*` package
@@ -17,7 +17,9 @@ install under `shiroikuma.*` ids rather than `org.fossify.*`) work correctly. Tw
 ## Remotes & branches
 
 - `origin` → `git@github.com:ShiroiKuma0/shiroikuma-commons` — our fork (push here).
-- `upstream` → `https://github.com/FossifyOrg/Commons.git` — the original (read-only, for rebasing).
+- `upstream` → `https://github.com/FossifyOrg/Commons.git` — the original, fetch-only (its push address is
+  `DISABLED`). Its tags come with `git fetch upstream --tags`.
+- `main` — the mirror branch: exactly the upstream tag `custom` is based on, nothing of ours.
 - `custom` — our working branch, based on an upstream **tag** (currently `7.1.3`). All our changes live here.
 - `custom-6.1.6` — the previous line, frozen at `6.1.6-sk19`, kept for the apps whose upstream has not
   moved to Commons 7 yet. A fix such an app needs goes there as `6.1.6-sk20`, … **and** on `custom`.
@@ -119,18 +121,28 @@ a library's generated ViewBinding classes (e.g. `SearchBarBinding` from `search_
 `<include>`) across the composite boundary, so consumers fail to compile. Publish with:
 
 ```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :commons:publishToMavenLocal -PVERSION=6.1.6-sk5
+./publish.sh
 ```
 
-→ `~/.m2/repository/org/fossify/commons/6.1.6-sk5/`. Requires a gitignored `local.properties`
-(`sdk.dir=/home/shiroikuma/android-sdk`). The consuming apps pin `commons = "6.1.6-sk5"`.
+→ `~/.m2/repository/org/fossify/commons/<version>/`. Requires a gitignored `local.properties`
+(`sdk.dir=/home/shiroikuma/android-sdk`) and JDK 21. The consuming apps pin `commons = "<version>"`.
 
-The `-skN` suffix is **our** patch revision (independent of the upstream Commons version): bump it
-(`sk1` → `sk2` → …) whenever you change the patch, so consumers opt in by bumping their pin. Current: `sk19`
-(`sk1` = anti-tamper only; `sk2` added the fork-package fixes; `sk3` the dialog accent border + boxed
-buttons; `sk4`–`sk5` the black/yellow contextual action bar + menus above; `sk6` the theme-styled toasts;
-`sk7` the `ContactsHelper` raw-contact insert falling back to the local account when a stale source has
-no account type — published 2026-07-23, committed 2026-11-02; `sk8` = `sk7` + the list-adapter CAB; `sk9` themed toasts from non-activity contexts while on screen; `sk10` `getMyContactsCursor()` reads our Contacts fork's private contacts — see below; `sk11` `Contact.extra` — see below; `sk12` pill-shaped dialog buttons — see below; `sk13` swipe to call and the call-log formats shared by denwa and renrakusaki — see below).
+The version is `<upstream tag>-sk<N>` and is never typed: `commons/build.gradle.kts` reads the upstream tag
+from git (`git describe`, our own `-sk` tags excluded) and N from `BUILD_NUMBER` in the tracked
+`gradle.properties`. `publish.sh` raises `BUILD_NUMBER` by one, publishes, and — like the build itself —
+refuses to publish over a version that already exists in `~/.m2`. Commit `gradle.properties` right after a
+publish, with nothing else edited in between, so that the AAR and the commit are one source.
+
+The `-skN` suffix is **our** patch revision (independent of the upstream Commons version): every change to
+the fork is a new N, so consumers opt in by raising their pin. What each version brought is in
+`CHANGELOG-shiroikuma.md`. On the `6.1.6` line: `sk1` = anti-tamper only; `sk2` added the fork-package
+fixes; `sk3` the dialog accent border + boxed buttons; `sk4`–`sk5` the black/yellow contextual action bar +
+menus above; `sk6` the theme-styled toasts; `sk7` the `ContactsHelper` raw-contact insert falling back to the
+local account when a stale source has no account type — published 2026-07-23, committed 2026-11-02; `sk8` =
+`sk7` + the list-adapter CAB; `sk9` themed toasts from non-activity contexts while on screen; `sk10`
+`getMyContactsCursor()` reads our Contacts fork's private contacts — see below; `sk11` `Contact.extra` — see
+below; `sk12` pill-shaped dialog buttons — see below; `sk13` swipe to call and the call-log formats shared by
+denwa and renrakusaki — see below.
 
 ## Private contacts come from our Contacts fork (`sk10`)
 
@@ -156,15 +168,13 @@ fork doesn't have. Keep `.github/` absent — don't re-add any of it.
 Note: GitHub runs `on: schedule` workflows **only from the default branch**, which on `origin` is `custom`
 (not `main`). So the deletion only takes effect once it's committed to `custom` and pushed.
 
-## Rebasing onto a new Commons release
+## Sync, commit, release
 
-When an app's upstream bumps Commons: `git fetch upstream --tags`, check out the new tag onto `custom`
-(re-applying **both** patch sets above — the anti-tamper removal *and* the fork-package fixes),
-republish with `-PVERSION=<newtag>-sk1` (the `-skN` counter restarts at `sk1` for a new Commons base),
-and bump each app's `commons` pin.
+Syncing onto a new upstream tag, committing and pushing, and releasing are the global skills “up”, “c” and
+“p”, with this repository's sheet `~/.claude/skills/up/repos/shiroikuma-commons.md`. There is no local skill.
 
-A new upstream tag will **reintroduce** the `.github/` directory (workflows + dependabot). Delete it
-again as part of the rebase — see "No CI / GitHub Actions" above.
+A new upstream tag **reintroduces** the `.github/` directory (workflows + dependabot). It is deleted again
+as part of every sync — see "No CI / GitHub Actions" above.
 
 ## Commons 7 (`7.1.3-sk1`, 2026-11-22)
 
@@ -182,7 +192,7 @@ replayed onto the `7.1.3` tag, published as `7.1.3-sk1`. What the new base chang
 - `CustomizationActivity` and `.github/` came back modified upstream and are deleted again.
 - Apps pinned to `6.1.6-skN` are unaffected until they move their pin; their AARs stay in `~/.m2`.
 
-Current on this line: `7.1.3-sk5`.
+The present version on this line is `7.1.3-sk<BUILD_NUMBER>` — the counter is in `gradle.properties`.
 
 ## Japanese is complete — keep it so (`7.1.3-sk2`, 2026-11-23)
 

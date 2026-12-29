@@ -88,10 +88,10 @@ Toasts raised through `Context.toast()` use a custom view — ground, text and a
 The `-skN` suffix is the fork’s patch revision on top of an upstream tag (currently based on `7.1.3`). Publish to the local Maven repo with:
 
 ```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :commons:publishToMavenLocal -PVERSION=7.1.3-sk5
+./publish.sh
 ```
 
-Consuming apps pin `commons = "7.1.3-sk5"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and the rebase procedure for new upstream tags.
+The version is not typed: the build takes the upstream tag from git and the counter from `BUILD_NUMBER` in `gradle.properties`; `publish.sh` raises the counter and never publishes over an existing version. Consuming apps pin `commons = "7.1.3-sk6"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and `CHANGELOG-shiroikuma.md` for what each version brought.
 
 ## Built on Fossify Commons
 
