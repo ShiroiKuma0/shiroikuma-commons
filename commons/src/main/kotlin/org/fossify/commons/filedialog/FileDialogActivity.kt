@@ -1,12 +1,9 @@
 package org.fossify.commons.filedialog
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,7 +30,6 @@ import java.io.File
 import org.fossify.commons.R
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.helpers.MyContextWrapper
-import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.helpers.isTiramisuPlus
 
 /**
@@ -135,21 +131,15 @@ class FileDialogActivity : ComponentActivity() {
             SkPill(stringResource(R.string.sk_files_access_yes), main = true, opens = true) {
                 asking = false
                 onAccessPage = true
-                if (!openAccessPage()) refuse()
+                if (!FilesAccess.openPage(this@FileDialogActivity)) refuse()
             }
         },
     ) { Text(stringResource(R.string.sk_files_access_why)) }
 
-    private fun openAccessPage(): Boolean = isRPlus() && listOf(
-        Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", packageName, null)),
-        // some builds of Android refuse the app's own page: then the list of all apps
-        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
-    ).any { page -> runCatching { startActivity(page) }.isSuccess }
-
     private fun refuse() {
         asking = false
         onAccessPage = false
-        getSharedPreferences(SkUi.DIALOG_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_REFUSED, true).apply()
+        FilesAccess.keepRefused(this)
         runCatching { systemPicker.launch(systemPicker(this, mode, start, kind, name, several)) }.onFailure { finish() }
     }
 
@@ -169,18 +159,12 @@ class FileDialogActivity : ComponentActivity() {
         private const val EXTRA_START = "start"
         private const val EXTRA_NAME = "name"
         private const val EXTRA_SEVERAL = "several"
-        private const val KEY_REFUSED = "access_refused"
 
         /**
          * Whether our dialog is the one to open: it has the access to all files, or may still ask for it. An app that does not
          * declare the access in its manifest cannot be given it: there Android's picker comes at once.
          */
-        internal fun serves(context: Context): Boolean = SkFiles.allowed || isRPlus() && declares(context) &&
-            !context.getSharedPreferences(SkUi.DIALOG_PREFS, Context.MODE_PRIVATE).getBoolean(KEY_REFUSED, false)
-
-        private fun declares(context: Context): Boolean = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
-        }.getOrNull().orEmpty().contains(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        internal fun serves(context: Context): Boolean = SkFiles.allowed || FilesAccess.declared(context) && !FilesAccess.refused(context)
 
         internal fun intent(
             context: Context,

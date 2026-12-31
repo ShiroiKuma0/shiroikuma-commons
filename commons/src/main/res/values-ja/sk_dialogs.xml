@@ -9,6 +9,8 @@
     <string name="sk_files_access_no">Android の選択画面を使う</string>
     <string name="sk_files_access_why">端末のディレクトリとファイルをアプリ自身のダイアログで表示するには、すべてのファイルへのアクセスが必要です。許可しない場合は、Android のファイル選択画面を使います。</string>
     <string name="sk_files_access_yes">許可する</string>
+    <string name="sk_files_access_later">後で</string>
+    <string name="sk_files_access_start">アプリ自身のダイアログでファイルを保存したり開いたりするには、すべてのファイルへのアクセスが必要です。</string>
     <string name="sk_files_count">ディレクトリ %1$d 件、ファイル %2$d 件</string>
     <string name="sk_files_directory_name">ディレクトリ名</string>
     <string name="sk_files_directory_title">ディレクトリを選択</string>

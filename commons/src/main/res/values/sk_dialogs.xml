@@ -8,7 +8,9 @@
     <string name="sk_files_access">Access to all files</string>
     <string name="sk_files_access_no">Use Android’s picker</string>
     <string name="sk_files_access_why">To show the directories and files of the phone in its own dialog, the app needs access to all files. Without it, Android’s file picker is used.</string>
-    <string name="sk_files_access_yes">Allow</string>
+    <string name="sk_files_access_yes">Grant</string>
+    <string name="sk_files_access_later">Not now</string>
+    <string name="sk_files_access_start">The app needs access to all files to save and open your files in its own dialog.</string>
     <string name="sk_files_count">Directories: %1$d, files: %2$d</string>
     <string name="sk_files_directory_name">Name of the directory</string>
     <string name="sk_files_directory_title">Choose directory</string>

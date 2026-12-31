@@ -399,6 +399,8 @@ dialog”. The five apps built on the commons take both from here and keep no co
   result intent is handed on **as it came**: the right to the file ends with the activity that received it.
   `SkTagNames.kt` is ported from 書類管理 and is never written anew. `SkRole` maps the sister apps' role names to
   `UiRole`; add a colour in `UiRoles.kt`, never there.
+- **`FilesAccess.askAtStart`**: one call in the first screen's `onCreate`. A `ViewModel` holds “asked”, so a fold does not ask
+  twice; it shows only when the screen has kept the window focus for 600 ms, is not locked, and no call is on.
 - **`sharedialog/`** (Views): `ShareDialogActivity` hosts it; `ShareLinks` keeps order, links, hidden apps and edits.
 - `MANAGE_EXTERNAL_STORAGE` is declared by the **app**, never in this manifest: the merge would give it to every
   consumer. The rows on the UI page (access, tag list, roles, `UiSize`) are the app's too.
