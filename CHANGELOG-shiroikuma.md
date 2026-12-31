@@ -4,6 +4,29 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk8 — 2026-12-31
+
+### 白い熊 Commons
+
+#### The file dialog and the share dialog are in the commons
+
+- **The file dialog** (`filedialog/`), the family's one form for saving a file, opening one or several, and choosing a directory: five looks, order, hidden files, the places menu, the search by name, tags and regular expression with its filters, the scroll grip. After 白い熊 電話 +137.
+- For apps: the contracts `SaveFile`, `OpenFile`, `OpenFiles` and `ChooseDirectory` in the place of Android's `CreateDocument`, `OpenDocument`, `OpenMultipleDocuments` and `OpenDocumentTree`; `SkFileKind` names a kind of file; `SkFiles` reads and writes what comes back, a `file:` or a `content:` address.
+- It needs “All files access” (`MANAGE_EXTERNAL_STORAGE`), **declared by the app**, and Android 11 or later. Where the access is not declared or is refused, Android's picker opens.
+- **The share dialog** (`sharedialog/`): every app as an outlined pill, held and moved to its place, hidden, edited; direct targets inside other apps; the floating count, the scroll bar and Cancel over the list. Text goes to a direct target as text where that app says it takes it, otherwise as a file.
+- **The editor of a share pill**: name, the 25 glyphs, any app's icon, any picture, colour for the glyph, the frame and the text. Its colour picker (`AlphaColorPickerDialog`) has red, green and blue sliders and the pill as live preview.
+- For apps: `Activity.openShare(send, title)` for every share. Files are sent with the app's own `FileProvider`, as before.
+- **The commons' own saving, opening and sharing use both**: blocked numbers, `exportSettings`, “Invite friends”, `shareTextIntent`, `sharePathIntent`, `sharePathsIntent`. Order: the app's own dialog from `OwnDialogs`, then the one of the commons under `BaseConfig.pillDialogButtons`, then Android's.
+- **New role sections** “Share dialog” and “File dialog” (`UiRoleSection.SHARE`, `FILES`), new roles in the sections that were there, and `UiSize` for the settable measures. English and Japanese throughout.
+- Stored under `theme_share_order`, `theme_share_links`, `theme_share_hidden`, `theme_share_edits`, `theme_file_filter_layout`, `theme_tag_list_path`; the keys are those of 白い熊 電話.
+- The manifest of the commons brings the `<queries>` both dialogs need, their two activities and a `FileProvider` (`<application id>.sk_share`).
+- Not in it: `SelectAlarmSoundDialog` keeps Android's picker, because the sound needs a lasting permission. A shared link goes to a target that takes only files as a `.txt`.
+- Published as `org.fossify:commons:7.1.3-sk8`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk7 — 2026-12-31
 
 ### 白い熊 Commons

@@ -381,8 +381,28 @@ started for a result, and `picked` to read it) and `OwnDialogs.share` (`OwnShare
 - **Every share of the commons goes through `Activity.openShare`** (`extensions/Activity.kt`): “Invite friends”,
   `shareTextIntent`, `sharePathIntent`, `sharePathsIntent`. Never call `createChooser` for a share elsewhere.
 - `AboutActivity` is not a `BaseSimpleActivity`; the share hook gets a plain `Activity`.
-- Still Android's picker: `BaseSimpleActivity.exportSettings` and `SelectAlarmSoundDialog` (the app reads
-  their results itself), and the directory-access requests, which are permission grants, not choices.
+- Still Android's picker: `SelectAlarmSoundDialog` (it needs a persistable permission, which a `file:` address
+  cannot carry), and the directory-access requests, which are permission grants, not choices.
 
 白い熊 decided on 2026-12-31 that both dialogs are to live in the commons as well; the hook stays, for an app
 with its own. **Re-apply when rebasing.**
+
+## The file dialog and the share dialog (`7.1.3-sk8`)
+
+Ported from 白い熊 電話 +137; the form is the global skill “black-yellow-theme”, sections “File dialog” and “Share
+dialog”. The five apps built on the commons take both from here and keep no copy.
+
+- `OwnDialogs.filesFor` / `shareFor` decide: the app's own hook, else the commons' dialog under
+  `BaseConfig.pillDialogButtons`, else null (Android's).
+- **`filedialog/`** (Compose): `FileDialogActivity` is see-through, never rebuilt on a fold or turn, and answers with
+  text extras, because the platform refuses a `file:` address as intent data. When Android's picker steps in, its
+  result intent is handed on **as it came**: the right to the file ends with the activity that received it.
+  `SkTagNames.kt` is ported from 書類管理 and is never written anew. `SkRole` maps the sister apps' role names to
+  `UiRole`; add a colour in `UiRoles.kt`, never there.
+- **`sharedialog/`** (Views): `ShareDialogActivity` hosts it; `ShareLinks` keeps order, links, hidden apps and edits.
+- `MANAGE_EXTERNAL_STORAGE` is declared by the **app**, never in this manifest: the merge would give it to every
+  consumer. The rows on the UI page (access, tag list, roles, `UiSize`) are the app's too.
+- `theme_share_*`, `theme_file_filter_layout`, `theme_tag_list_path` and the glyph keys (`"folder"` included) are stored:
+  never rename one.
+
+**Re-apply when rebasing.**

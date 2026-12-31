@@ -59,8 +59,9 @@ class FileDialogActivity : ComponentActivity() {
     private var leftForAccessPage = false
 
     private val systemPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val files = allPicked(result.resultCode, result.data)
-        if (files.isNotEmpty()) answer(files) else finish()
+        // handed on as it came: the right to the file goes by that intent, and would end with this activity
+        if (allPicked(result.resultCode, result.data).isNotEmpty()) setResult(RESULT_OK, result.data)
+        finish()
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -154,7 +155,7 @@ class FileDialogActivity : ComponentActivity() {
 
     private fun answer(picked: List<Uri>) {
         // as text, not as the intent's data: a "file:" address there is refused by the platform
-        setResult(RESULT_OK, Intent().putExtra(EXTRA_PICKED, picked.map { it.toString() }.toTypedArray()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        setResult(RESULT_OK, Intent().putExtra(EXTRA_PICKED, picked.map { it.toString() }.toTypedArray()))
         finish()
     }
 
