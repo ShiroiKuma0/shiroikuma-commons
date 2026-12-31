@@ -170,4 +170,8 @@
     <string name="sk_share_unnamed">送信先</string>
     <string name="sk_sister_apps">仲間のアプリだけ</string>
     <string name="sk_sister_apps_help">白い熊 のアプリだけを表示します。もう一度タップするとすべてのアプリを表示します。</string>
+    <string name="sk_color_red">赤</string>
+    <string name="sk_color_green">緑</string>
+    <string name="sk_color_blue">青</string>
+    <string name="sk_color_alpha">不透明度</string>
 </resources>

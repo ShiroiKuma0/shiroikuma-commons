@@ -51,6 +51,7 @@ class FileDialogActivity : ComponentActivity() {
     private var kind: SkFileKind? = null
     private var start: Uri? = null
     private var name = ""
+    private var several = false
 
     private var asking by mutableStateOf(false)
     private var choosing by mutableStateOf(false)
@@ -58,8 +59,8 @@ class FileDialogActivity : ComponentActivity() {
     private var leftForAccessPage = false
 
     private val systemPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val at = result.data?.data
-        if (result.resultCode == RESULT_OK && at != null) answer(at) else finish()
+        val files = allPicked(result.resultCode, result.data)
+        if (files.isNotEmpty()) answer(files) else finish()
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -79,6 +80,7 @@ class FileDialogActivity : ComponentActivity() {
         }
         start = intent.getStringExtra(EXTRA_START)?.let(Uri::parse)
         name = intent.getStringExtra(EXTRA_NAME).orEmpty()
+        several = intent.getBooleanExtra(EXTRA_SEVERAL, false)
         asking = !SkFiles.allowed && savedInstanceState == null
         choosing = SkFiles.allowed
         setContent { Themed { if (asking) AskForAccess() else if (choosing) Choose() } }
@@ -115,12 +117,12 @@ class FileDialogActivity : ComponentActivity() {
 
     @Composable
     private fun Choose() = SkFileDialog(
-        mode, SkFiles.directory(start), what = getString(intent.getIntExtra(EXTRA_WHAT, 0)), kind = kind, name = name,
+        mode, SkFiles.directory(start), what = getString(intent.getIntExtra(EXTRA_WHAT, 0)), kind = kind, name = name, several = several,
         writes = { listOf(kind?.named(it) ?: it) },
         onDismiss = ::finish,
     ) { directory, names, _ ->
-        val file = names.firstOrNull()?.let { if (mode == SkFileMode.SAVE) kind?.named(it) ?: it else it }
-        answer(Uri.fromFile(if (file == null) directory else File(directory, file)))
+        val files = names.map { if (mode == SkFileMode.SAVE) kind?.named(it) ?: it else it }
+        answer(if (files.isEmpty()) listOf(Uri.fromFile(directory)) else files.map { Uri.fromFile(File(directory, it)) })
     }
 
     @Composable
@@ -147,12 +149,12 @@ class FileDialogActivity : ComponentActivity() {
         asking = false
         onAccessPage = false
         getSharedPreferences(SkUi.DIALOG_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_REFUSED, true).apply()
-        runCatching { systemPicker.launch(systemPicker(this, mode, start, kind, name)) }.onFailure { finish() }
+        runCatching { systemPicker.launch(systemPicker(this, mode, start, kind, name, several)) }.onFailure { finish() }
     }
 
-    private fun answer(picked: Uri) {
+    private fun answer(picked: List<Uri>) {
         // as text, not as the intent's data: a "file:" address there is refused by the platform
-        setResult(RESULT_OK, Intent().putExtra(EXTRA_PICKED, picked.toString()))
+        setResult(RESULT_OK, Intent().putExtra(EXTRA_PICKED, picked.map { it.toString() }.toTypedArray()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         finish()
     }
 
@@ -165,6 +167,7 @@ class FileDialogActivity : ComponentActivity() {
         private const val EXTRA_WHAT = "what"
         private const val EXTRA_START = "start"
         private const val EXTRA_NAME = "name"
+        private const val EXTRA_SEVERAL = "several"
         private const val KEY_REFUSED = "access_refused"
 
         /**
@@ -185,6 +188,7 @@ class FileDialogActivity : ComponentActivity() {
             start: Uri?,
             kind: SkFileKind? = null,
             name: String? = null,
+            several: Boolean = false,
         ): Intent = Intent(context, FileDialogActivity::class.java)
             .putExtra(EXTRA_MODE, mode.name)
             .putExtra(EXTRA_LABEL, kind?.label ?: 0)
@@ -193,5 +197,6 @@ class FileDialogActivity : ComponentActivity() {
             .putExtra(EXTRA_WHAT, what)
             .putExtra(EXTRA_START, start?.toString())
             .putExtra(EXTRA_NAME, name)
+            .putExtra(EXTRA_SEVERAL, several)
     }
 }

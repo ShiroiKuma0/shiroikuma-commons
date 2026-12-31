@@ -48,23 +48,29 @@ class OpenRequest(@StringRes val what: Int, val kind: SkFileKind, val start: Uri
 class DirectoryRequest(@StringRes val what: Int, val start: Uri? = null)
 
 /** The file or directory a dialog of ours or Android's picker answered with. */
-internal fun picked(resultCode: Int, intent: Intent?): Uri? = when {
-    resultCode != Activity.RESULT_OK -> null
-    else -> intent?.getStringExtra(FileDialogActivity.EXTRA_PICKED)?.let(Uri::parse) ?: intent?.data
+internal fun picked(resultCode: Int, intent: Intent?): Uri? = allPicked(resultCode, intent).firstOrNull()
+
+internal fun allPicked(resultCode: Int, intent: Intent?): List<Uri> {
+    if (resultCode != Activity.RESULT_OK || intent == null) return emptyList()
+    intent.getStringArrayExtra(FileDialogActivity.EXTRA_PICKED)?.let { return it.map(Uri::parse) }
+    val clip = intent.clipData
+    val several = if (clip == null) emptyList() else (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    return several.ifEmpty { listOfNotNull(intent.data) }
 }
 
 /** Android's own picker for the same request: what comes where the access to all files is refused, or cannot be given. */
-internal fun systemPicker(context: Context, mode: SkFileMode, start: Uri?, kind: SkFileKind?, name: String): Intent = when (mode) {
+internal fun systemPicker(context: Context, mode: SkFileMode, start: Uri?, kind: SkFileKind?, name: String, several: Boolean = false): Intent = when (mode) {
     SkFileMode.SAVE -> ActivityResultContracts.CreateDocument(kind?.mimes?.firstOrNull() ?: "*/*").createIntent(context, name)
     SkFileMode.OPEN -> ActivityResultContracts.OpenDocument().createIntent(context, kind?.mimes ?: arrayOf("*/*"))
+        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, several)
     SkFileMode.DIRECTORY -> ActivityResultContracts.OpenDocumentTree().createIntent(context, SkFiles.begin(start))
 }
 
-private fun dialog(context: Context, mode: SkFileMode, @StringRes what: Int, start: Uri?, kind: SkFileKind?, name: String): Intent =
+private fun dialog(context: Context, mode: SkFileMode, @StringRes what: Int, start: Uri?, kind: SkFileKind?, name: String, several: Boolean = false): Intent =
     if (FileDialogActivity.serves(context)) {
-        FileDialogActivity.intent(context, mode, what, start, kind, name)
+        FileDialogActivity.intent(context, mode, what, start, kind, name, several)
     } else {
-        systemPicker(context, mode, start, kind, name)
+        systemPicker(context, mode, start, kind, name, several)
     }
 
 /** Where the file is saved; a file that was there may be written over, which was asked. */
@@ -80,6 +86,14 @@ class OpenFile : ActivityResultContract<OpenRequest, Uri?>() {
         dialog(context, SkFileMode.OPEN, input.what, input.start, input.kind, "")
 
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? = picked(resultCode, intent)
+}
+
+/** Several files of one kind at once; empty when nothing was chosen. */
+class OpenFiles : ActivityResultContract<OpenRequest, List<Uri>>() {
+    override fun createIntent(context: Context, input: OpenRequest) =
+        dialog(context, SkFileMode.OPEN, input.what, input.start, input.kind, "", several = true)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> = allPicked(resultCode, intent)
 }
 
 class ChooseDirectory : ActivityResultContract<DirectoryRequest, Uri?>() {

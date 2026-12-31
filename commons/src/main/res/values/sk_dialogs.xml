@@ -170,4 +170,8 @@
     <string name="sk_share_unnamed">Direct target</string>
     <string name="sk_sister_apps">Sister apps only</string>
     <string name="sk_sister_apps_help">Shows only the apps of 白い熊. Tap it again to show all apps.</string>
+    <string name="sk_color_red">Red</string>
+    <string name="sk_color_green">Green</string>
+    <string name="sk_color_blue">Blue</string>
+    <string name="sk_color_alpha">Alpha</string>
 </resources>

@@ -28,7 +28,7 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import org.fossify.commons.R
-import org.fossify.commons.dialogs.ColorPickerDialog
+import org.fossify.commons.dialogs.AlphaColorPickerDialog
 import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.pillDrawable
 import org.fossify.commons.extensions.setupDialogStuff
@@ -381,7 +381,7 @@ internal class ShareEditor(
             contentDescription = activity.getString(R.string.sk_share_other_color)
             background = swatch(other ?: Color.TRANSPARENT, other != null)
             setOnClickListener {
-                ColorPickerDialog(activity, now ?: SharePill.glyphColor(activity)) { wasPositive, picked ->
+                AlphaColorPickerDialog(activity, now ?: SharePill.glyphColor(activity), previewOf = { pillView(edit(it)) }) { wasPositive, picked ->
                     if (wasPositive) take(picked)
                 }
             }
