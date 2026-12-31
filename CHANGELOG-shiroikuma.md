@@ -11,6 +11,7 @@ changelog file; its notes are its releases at https://github.com/FossifyOrg/Comm
 - **Folding, unfolding or turning the phone** also refits the editor of a share pill, the list of installed apps and the colour picker; they stay open with everything entered so far.
 - **A picture or a destination being chosen in another app** is awaited under a fixed key. A new destination still arrives when Android had to end the app meanwhile.
 - **Spoken names** for the icon tiles, the swatches and the recent colours (“Icon 1”, “Colour 1”), in English and Japanese.
+- **Violet is no longer among the swatches**, in the editor of a share pill and in its colour picker: eight stay. A pill that has violet keeps it.
 - Nothing to do in an app that has moved to `7.1.3-sk8`: only the pin.
 - Published as `org.fossify:commons:7.1.3-sk9`.
 

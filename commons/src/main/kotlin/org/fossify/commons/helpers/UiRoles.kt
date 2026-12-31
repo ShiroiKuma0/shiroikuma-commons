@@ -39,7 +39,7 @@ private const val FAMILY_GREY = 0xFF9E9E9E.toInt()
 /** The colours a share pill can be given (sharedialog/ShareEditor); the same in every sister app, stored as chosen. */
 internal val SHARE_SWATCHES = intArrayOf(
     0xFF3399FF.toInt(), FAMILY_YELLOW, FAMILY_DIM_YELLOW, 0xFFFF2222.toInt(), 0xFFFF8800.toInt(),
-    0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), 0xFFAA66FF.toInt(), FAMILY_WHITE,
+    0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), FAMILY_WHITE,
 )
 
 /** What “Own colours” shows for an icon that has many. */
