@@ -10,6 +10,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.net.MailTo
 import android.net.Uri
 import android.text.TextUtils
 import android.view.Gravity
@@ -272,11 +273,14 @@ internal class ShareDialog private constructor(
         if (intent == null) activity.toast(R.string.sk_share_app_gone) else start(intent)
     }
 
+    // A direct target gets the files alone, or without files the text; never the receiver of a mail.
     private fun toLink(link: ShareLink): Intent? {
-        var files = files()
+        var files = filesOf(send)
         var type = send.type ?: "*/*"
+        // a mail names itself, not what it carries
+        if (type.startsWith("message/") && files.isNotEmpty()) type = files.map { activity.contentResolver.getType(it) }.distinct().singleOrNull() ?: "*/*"
         if (files.isEmpty()) {
-            val text = send.getCharSequenceExtra(Intent.EXTRA_TEXT) ?: return null
+            val text = textOf(send) ?: return null
             val subject = send.getStringExtra(Intent.EXTRA_SUBJECT)
             ShareDestination.sendingText(activity, link, subject, text)?.let { return it }
             files = runCatching { listOf(ShareDestination.textFile(activity, subject, text)) }.getOrElse { return null }
@@ -299,12 +303,6 @@ internal class ShareDialog private constructor(
         } catch (_: SecurityException) {
             activity.toast(R.string.sk_share_app_gone)
         }
-    }
-
-    private fun files(): List<Uri> = if (send.action == Intent.ACTION_SEND_MULTIPLE) {
-        IntentCompat.getParcelableArrayListExtra(send, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
-    } else {
-        listOfNotNull(IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
     }
 
     private fun again() {
@@ -545,8 +543,18 @@ internal class ShareDialog private constructor(
         private const val TYPE_TARGET = 0
         private const val TYPE_ADD = 1
 
-        // a mail to a fixed receiver has its place already
-        private fun takesLinks(send: Intent) = !send.hasExtra(Intent.EXTRA_EMAIL)
+        // only an empty mail has nothing for a direct target
+        private fun takesLinks(send: Intent) = filesOf(send).isNotEmpty() || !textOf(send).isNullOrBlank()
+
+        private fun filesOf(send: Intent): List<Uri> = if (send.action == Intent.ACTION_SEND_MULTIPLE) {
+            IntentCompat.getParcelableArrayListExtra(send, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+        } else {
+            listOfNotNull(IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
+        }
+
+        // a mail can carry its text in its address (“mailto:…?body=…”)
+        private fun textOf(send: Intent): CharSequence? = send.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            ?: send.data?.takeIf { it.scheme == "mailto" }?.let { mail -> runCatching { MailTo.parse(mail.toString()).body }.getOrNull() }
 
         /** Opens the dialog for [send], an ACTION_SEND or ACTION_SEND_MULTIPLE, and not a chooser around one. */
         fun show(activity: ShareDialogActivity, send: Intent) {
