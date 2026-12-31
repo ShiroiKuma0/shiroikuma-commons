@@ -4,6 +4,21 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk7 — 2026-12-31
+
+### 白い熊 Commons
+
+- **An app can hand its own file dialog and share dialog to the commons** (`helpers/OwnDialogs.kt`): it sets `OwnDialogs.files` and `OwnDialogs.share` in its `Application.onCreate`. Without them, or where they decline, Android's picker and share sheet open as before.
+- **Blocked numbers** are exported and imported through the app's file dialog. The dialog that asked for the file name first is left out there, since the file dialog has the name field in it.
+- **“Invite friends”**, and the commons' own `shareTextIntent`, `sharePathIntent` and `sharePathsIntent`, open the app's share dialog.
+- Exporting blocked numbers opens the file only once there is something to write, so replacing a file with an empty list no longer empties it.
+- `publish.sh` takes an empty `BUILD_NUMBER=` as “next is 0”: on a new upstream tag the counter starts at `-sk0`.
+- Published as `org.fossify:commons:7.1.3-sk7`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk6 — 2026-12-29
 
 ### 白い熊 Commons

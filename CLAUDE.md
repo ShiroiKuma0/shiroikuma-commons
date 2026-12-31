@@ -370,3 +370,19 @@ by its id (`sizeSnackbarAction`): no minimum height, no insets, the pill's usual
 margin on every side (set in an attach listener — the layout params exist only once the button is in its
 parent). Apps call nothing. Under `BaseConfig.pillDialogButtons` only. Not checked on a device.
 **Re-apply when rebasing.**
+
+## The app's own file and share dialogs (`7.1.3-sk7`, 2026-12-31)
+
+`helpers/OwnDialogs.kt`: the app sets `OwnDialogs.files` (`OwnFileDialog`: intents for saving and opening,
+started for a result, and `picked` to read it) and `OwnDialogs.share` (`OwnShareDialog`) in its
+`Application.onCreate`. Null, a null intent, `false` or an exception: Android's picker or sheet, as in stock.
+
+- `ManageBlockedNumbersActivity` saves and opens through it; `ExportBlockedNumbersDialog` is skipped then.
+- **Every share of the commons goes through `Activity.openShare`** (`extensions/Activity.kt`): “Invite friends”,
+  `shareTextIntent`, `sharePathIntent`, `sharePathsIntent`. Never call `createChooser` for a share elsewhere.
+- `AboutActivity` is not a `BaseSimpleActivity`; the share hook gets a plain `Activity`.
+- Still Android's picker: `BaseSimpleActivity.exportSettings` and `SelectAlarmSoundDialog` (the app reads
+  their results itself), and the directory-access requests, which are permission grants, not choices.
+
+白い熊 decided on 2026-12-31 that both dialogs are to live in the commons as well; the hook stays, for an app
+with its own. **Re-apply when rebasing.**
