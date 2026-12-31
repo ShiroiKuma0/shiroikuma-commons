@@ -20,8 +20,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.ComponentActivity
-import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
@@ -33,9 +31,6 @@ import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.pillDrawable
 import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.filedialog.OpenFile
-import org.fossify.commons.filedialog.OpenRequest
-import org.fossify.commons.filedialog.SkFileKind
 import org.fossify.commons.helpers.SHARE_OWN_COLORS
 import org.fossify.commons.helpers.SHARE_SWATCHES
 import org.fossify.commons.helpers.UiRole
@@ -62,7 +57,7 @@ private const val SWATCH_DP = 34f
  */
 @Suppress("TooManyFunctions")
 internal class ShareEditor(
-    private val activity: ComponentActivity,
+    private val activity: ShareDialogActivity,
     private var pill: SharePill,
     private val isNew: Boolean,
     isProtected: Boolean,
@@ -114,7 +109,7 @@ internal class ShareEditor(
             dialog = opened
             opened.findViewById<TextView>(R.id.dialog_title_textview)
                 ?.iconBefore(R.drawable.ic_edit_vector, activity.uiColor(UiRole.DIALOG_TITLE))
-            fitShareWindow(activity, opened)
+            activity.fit(opened)
         }
     }
 
@@ -248,7 +243,7 @@ internal class ShareEditor(
 
     private fun rebuildIcons() {
         icons.removeAllViews()
-        for (key in listOf(null) + SharePill.GLYPHS.keys) {
+        for ((at, key) in (listOf(null) + SharePill.GLYPHS.keys).withIndex()) {
             val chosen = picture == null && key == icon
             val drawable = if (key == null) pill.ownIcon(activity) else SharePill.glyph(activity, SharePill.glyphOf(key), color)
             icons.addView(ImageView(activity).apply {
@@ -259,6 +254,7 @@ internal class ShareEditor(
                     activity.uiColor(if (chosen) UiRole.SHARE_CHOSEN else UiRole.SHARE_TILE), if (chosen) THICK_DP else 1f, 10f
                 )
                 isSelected = chosen
+                contentDescription = activity.getString(R.string.sk_share_icon_n, at + 1)
                 setOnClickListener {
                     icon = key
                     picture = null
@@ -307,10 +303,7 @@ internal class ShareEditor(
     }
 
     private fun choosePicture() {
-        var launcher: ActivityResultLauncher<OpenRequest>? = null
-        launcher = activity.activityResultRegistry.register("share_picture_" + System.nanoTime(), OpenFile()) { file ->
-            launcher?.unregister()
-            if (file == null) return@register
+        activity.pickPicture { file ->
             ensureBackgroundThread {
                 val taken = SharePicture.ofFile(activity, file)
                 activity.runOnUiThread {
@@ -322,7 +315,6 @@ internal class ShareEditor(
                 }
             }
         }
-        launcher.launch(OpenRequest(R.string.sk_files_share_icon, SkFileKind.PICTURE))
     }
 
     private fun disc(fill: Int) = GradientDrawable().apply {
@@ -368,9 +360,11 @@ internal class ShareEditor(
             })
             setOnClickListener { take(null) }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8f) })
-        for (each in SHARE_SWATCHES) {
+        for ((at, each) in SHARE_SWATCHES.withIndex()) {
             colors.addView(View(activity).apply {
                 background = swatch(each, now == each)
+                isSelected = now == each
+                contentDescription = activity.getString(R.string.sk_share_color_n, at + 1)
                 setOnClickListener { take(each) }
             }, round())
         }
@@ -449,11 +443,11 @@ internal class ShareEditor(
         take(null)
     }
 
-    private fun chooseDestination(link: ShareLink) = ShareDestination.pick(activity, link.app, link.destination) { picked ->
+    private fun chooseDestination(link: ShareLink) = activity.pickDestination(link.app, link.destination) { picked ->
         val new = picked.link
         if (new.key != oldKey && ShareLinks.has(activity, new.key)) {
             activity.toast(R.string.sk_share_exists)
-            return@pick
+            return@pickDestination
         }
         // a name of one's own stays, the name of the old destination does not
         val hadOwnName = edit()?.name != null

@@ -159,6 +159,9 @@
     <string name="sk_share_icon">アイコン</string>
     <string name="sk_share_nothing_to_add">送信先を選べるアプリがありません。</string>
     <string name="sk_share_other_color">ほかの色</string>
+    <string name="sk_share_icon_n">アイコン %d</string>
+    <string name="sk_share_color_n">色 %d</string>
+    <string name="sk_color_recent_n">最近使った色 %d</string>
     <string name="sk_share_own_colors">元の色</string>
     <string name="sk_share_picture">画像…</string>
     <string name="sk_share_picture_unreadable">この画像は読み込めません。</string>

@@ -8,13 +8,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
-import androidx.activity.ComponentActivity
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.content.FileProvider
 import java.io.File
 import org.fossify.commons.R
-import org.fossify.commons.extensions.toast
 
 /**
  * The contract between the 白い熊 apps for a direct target, written down in the black-yellow-theme skill (“Direct targets in
@@ -39,24 +35,17 @@ internal object ShareDestination {
     /** What was chosen in the other app; [isProtected] is not kept. */
     class Picked(val link: ShareLink, val isProtected: Boolean)
 
-    /** [current] is marked in the other app as the present choice. */
-    private class Request(val app: String, val current: String?)
+    /** Asks [app] for one of its destinations; [current] is marked there as the present choice. */
+    fun picking(app: String, current: String?): Intent =
+        Intent(ACTION_PICK).setPackage(app).apply { current?.let { putExtra(EXTRA_DESTINATION, it) } }
 
-    private class Contract(private val unnamed: String) : ActivityResultContract<Request, Picked?>() {
-        private var app = ""
-
-        override fun createIntent(context: Context, input: Request): Intent {
-            app = input.app
-            return Intent(ACTION_PICK).setPackage(input.app).apply { input.current?.let { putExtra(EXTRA_DESTINATION, it) } }
-        }
-
-        override fun parseResult(resultCode: Int, intent: Intent?): Picked? {
-            val destination = intent?.getStringExtra(EXTRA_DESTINATION).orEmpty()
-            if (resultCode != Activity.RESULT_OK || intent == null || destination.isEmpty()) return null
-            val name = intent.getStringExtra(EXTRA_LABEL).orEmpty().ifBlank { unnamed }
-            val link = ShareLink(app, destination, name, readPicture(intent.getByteArrayExtra(EXTRA_ICON)))
-            return Picked(link, intent.getBooleanExtra(EXTRA_PROTECTED, false))
-        }
+    /** What [app] answered; null when nothing was chosen. */
+    fun read(context: Context, app: String, resultCode: Int, intent: Intent?): Picked? {
+        val destination = intent?.getStringExtra(EXTRA_DESTINATION).orEmpty()
+        if (resultCode != Activity.RESULT_OK || intent == null || destination.isEmpty() || app.isEmpty()) return null
+        val name = intent.getStringExtra(EXTRA_LABEL).orEmpty().ifBlank { context.getString(R.string.sk_share_unnamed) }
+        val link = ShareLink(app, destination, name, readPicture(intent.getByteArrayExtra(EXTRA_ICON)))
+        return Picked(link, intent.getBooleanExtra(EXTRA_PROTECTED, false))
     }
 
     // The picture comes from another app: its size is looked at before it is decoded, and what is kept is encoded anew. One
@@ -70,21 +59,6 @@ internal object ShareDestination {
             if (!agreed) return null
             SharePicture.encode(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
         }.getOrNull()
-    }
-
-    /** Opens the chooser of [app]; [chosen] is called only when something was chosen. */
-    fun pick(activity: ComponentActivity, app: String, current: String?, chosen: (Picked) -> Unit) {
-        var launcher: ActivityResultLauncher<Request>? = null
-        val contract = Contract(activity.getString(R.string.sk_share_unnamed))
-        launcher = activity.activityResultRegistry.register("share_pick_" + System.nanoTime(), contract) { picked ->
-            launcher?.unregister()
-            if (picked != null) chosen(picked)
-        }
-        // the app may have gone away, or not let us in
-        runCatching { launcher.launch(Request(app, current)) }.onFailure {
-            launcher.unregister()
-            activity.toast(R.string.sk_share_app_gone)
-        }
     }
 
     /** The apps that have places of their own to offer: package to name. */

@@ -111,13 +111,13 @@
              declare MANAGE_EXTERNAL_STORAGE; without that Android's picker opens. -->
         <activity
             android:name=".filedialog.FileDialogActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode|colorMode|touchscreen"
             android:exported="false"
             android:theme="@style/SeeThroughDialogTheme" />
 
         <activity
             android:name=".sharedialog.ShareDialogActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode|colorMode|touchscreen"
             android:exported="false"
             android:theme="@style/SeeThroughDialogTheme" />
 

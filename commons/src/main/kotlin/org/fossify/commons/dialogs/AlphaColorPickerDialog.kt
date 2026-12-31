@@ -117,6 +117,15 @@ class AlphaColorPickerDialog(
                     moveColorCursor()
                 }
             }
+            // the phone was folded or turned: the rings follow the canvas
+            colorPickerSquare.addOnLayoutChangeListener { square, _, _, _, _, _, _, _, _ ->
+                if (isCursorPlaced) {
+                    square.post {
+                        moveHueCursor()
+                        moveColorCursor()
+                    }
+                }
+            }
             channels.forEach { it.listen() }
             updateNewColor()
             setupRecentColors()
@@ -172,9 +181,10 @@ class AlphaColorPickerDialog(
     private fun setupSwatches() {
         val density = activity.resources.displayMetrics.density
         val size = Math.round(SWATCH_DP * density)
-        for (each in intArrayOf(FAMILY_BLACK) + SHARE_SWATCHES) {
+        for ((at, each) in (intArrayOf(FAMILY_BLACK) + SHARE_SWATCHES).withIndex()) {
             val dot = ImageView(activity)
             dot.setImageDrawable(disc(each))
+            dot.contentDescription = activity.getString(R.string.sk_share_color_n, at + 1)
             dot.setOnClickListener { applyColor(each) }
             binding.colorPickerSwatches.addView(dot, LinearLayout.LayoutParams(size, size).apply { marginEnd = Math.round(SWATCH_GAP_DP * density) })
         }
@@ -315,9 +325,10 @@ class AlphaColorPickerDialog(
         binding.recentColors.beVisible()
         val backgroundColor = activity.uiColor(UiRole.DIALOG_GROUND)
         val size = activity.resources.getDimensionPixelSize(R.dimen.colorpicker_hue_width)
-        recentColors.take(RECENT_COLORS_NUMBER).forEach { recentColor ->
+        recentColors.take(RECENT_COLORS_NUMBER).forEachIndexed { at, recentColor ->
             val dot = ImageView(activity)
             dot.id = View.generateViewId()
+            dot.contentDescription = activity.getString(R.string.sk_color_recent_n, at + 1)
             dot.layoutParams = ViewGroup.LayoutParams(size, size)
             dot.setFillWithStroke(recentColor, backgroundColor)
             dot.setOnClickListener { applyColor(recentColor) }

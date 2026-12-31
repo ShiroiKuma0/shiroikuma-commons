@@ -2,6 +2,7 @@ package org.fossify.commons.sharedialog
 
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
@@ -24,7 +25,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.ComponentActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.graphics.ColorUtils
@@ -59,7 +59,7 @@ private const val GLOW_ALPHA = 150
  * found / all; ✕) and 族, which leaves the sister apps only. After 白い熊 書類管理 (skui/SkAppPicker.kt). The names are read in
  * the background, and so is each icon, when its row comes into view.
  */
-internal class AppPicker(private val activity: ComponentActivity, private val picked: (Drawable) -> Unit) {
+internal class AppPicker(private val activity: ShareDialogActivity, private val picked: (Drawable) -> Unit) {
     private class App(val info: ApplicationInfo, val name: String) {
         val words = SkTags.fold("$name\n${info.packageName}")
 
@@ -87,7 +87,7 @@ internal class AppPicker(private val activity: ComponentActivity, private val pi
 
     init {
         list.layoutManager =
-            GridLayoutManager(activity, if (activity.resources.configuration.screenWidthDp >= WIDE_SCREEN_DP) 2 else 1)
+            GridLayoutManager(activity, columnsOf(activity.resources.configuration))
         list.adapter = adapter
         val content = Content().apply {
             orientation = LinearLayout.VERTICAL
@@ -111,15 +111,23 @@ internal class AppPicker(private val activity: ComponentActivity, private val pi
             )
             opened.findViewById<TextView>(R.id.dialog_title_textview)
                 ?.iconBefore(R.drawable.ic_apps_vector, activity.uiColor(UiRole.DIALOG_TITLE))
-            fitShareWindow(activity, opened)
+            activity.fit(opened)
             load()
         }
     }
 
     private fun dp(value: Float) = Math.round(value * density)
 
+    private fun columnsOf(configuration: Configuration) = if (configuration.screenWidthDp >= WIDE_SCREEN_DP) 2 else 1
+
     /** As high as the window lets it be: it does not jump while the list grows shorter. */
     private inner class Content : LinearLayout(activity) {
+        // the phone was folded or turned
+        override fun onConfigurationChanged(newConfig: Configuration) {
+            super.onConfigurationChanged(newConfig)
+            (list.layoutManager as? GridLayoutManager)?.spanCount = columnsOf(newConfig)
+        }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val capped = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST
             val full = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightMeasureSpec), MeasureSpec.EXACTLY)

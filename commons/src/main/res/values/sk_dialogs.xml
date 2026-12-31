@@ -159,6 +159,9 @@
     <string name="sk_share_icon">Icon</string>
     <string name="sk_share_nothing_to_add">No installed app offers direct targets.</string>
     <string name="sk_share_other_color">Another colour</string>
+    <string name="sk_share_icon_n">Icon %d</string>
+    <string name="sk_share_color_n">Colour %d</string>
+    <string name="sk_color_recent_n">Recent colour %d</string>
     <string name="sk_share_own_colors">Own colours</string>
     <string name="sk_share_picture">Picture…</string>
     <string name="sk_share_picture_unreadable">This picture cannot be read.</string>

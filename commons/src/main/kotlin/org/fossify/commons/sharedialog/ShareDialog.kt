@@ -160,6 +160,10 @@ internal class ShareDialog private constructor(
             dialog = it
             it.setOnDismissListener { if (!isReopening) activity.finish() }
             activity.shown = this
+            activity.early?.let { picked ->
+                activity.early = null
+                take(picked)
+            }
             cancel.setTextColor(activity.uiColor(UiRole.DIALOG_BUTTON_TEXT))
             fitShareWindow(activity, it)
         }
@@ -434,7 +438,9 @@ internal class ShareDialog private constructor(
         showMenu(text(R.string.sk_share_hidden_title), rows)
     }
 
-    private fun pick(app: String) = ShareDestination.pick(activity, app, null) { picked ->
+    private fun pick(app: String) = activity.pickDestination(app, null) { take(it) }
+
+    private fun take(picked: ShareDestination.Picked) {
         val link = picked.link
         when {
             ShareLinks.has(activity, link.key) -> activity.toast(R.string.sk_share_exists)

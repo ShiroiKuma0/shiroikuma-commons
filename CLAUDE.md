@@ -401,7 +401,8 @@ dialog”. The five apps built on the commons take both from here and keep no co
   `UiRole`; add a colour in `UiRoles.kt`, never there.
 - **`FilesAccess.askAtStart`**: one call in the first screen's `onCreate`. A `ViewModel` holds “asked”, so a fold does not ask
   twice; it shows only when the screen has kept the window focus for 600 ms, is not locked, and no call is on.
-- **`sharedialog/`** (Views): `ShareDialogActivity` hosts it; `ShareLinks` keeps order, links, hidden apps and edits.
+- **`sharedialog/`** (Views): `ShareDialogActivity` hosts it, refits every window opened through its `fit()` after a fold,
+  and registers both launchers itself, so that their keys stay the same (`sk9`); `ShareLinks` keeps order, links, hidden apps and edits.
 - `MANAGE_EXTERNAL_STORAGE` is declared by the **app**, never in this manifest: the merge would give it to every
   consumer. The rows on the UI page (access, tag list, roles, `UiSize`) are the app's too.
 - `theme_share_*`, `theme_file_filter_layout`, `theme_tag_list_path` and the glyph keys (`"folder"` included) are stored:
