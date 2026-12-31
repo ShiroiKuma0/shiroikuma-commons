@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # 白い熊: publish the next <upstream tag>-sk<N> of this library to mavenLocal.
-# Raises BUILD_NUMBER in gradle.properties by one and refuses to publish over a version that exists
+# Raises BUILD_NUMBER in gradle.properties by one — an empty "BUILD_NUMBER=", set on a new upstream
+# tag, makes the next one 0 — and refuses to publish over a version that exists
 # in ~/.m2. Commit gradle.properties afterwards, with nothing else edited in between, so that the AAR
 # and the commit are one source.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 tag=$(git describe --tags --abbrev=0 --match '[0-9]*' --exclude '*-sk*' HEAD)
+grep -q '^BUILD_NUMBER=[0-9]*$' gradle.properties || { echo "No BUILD_NUMBER in gradle.properties." >&2; exit 1; }
 present=$(sed -n 's/^BUILD_NUMBER=//p' gradle.properties)
-[[ "$present" =~ ^[0-9]+$ ]] || { echo "No BUILD_NUMBER in gradle.properties." >&2; exit 1; }
-next=$((present + 1))
+next=$((${present:--1} + 1))
 version="$tag-sk$next"
 target="$HOME/.m2/repository/org/fossify/commons/$version"
 
