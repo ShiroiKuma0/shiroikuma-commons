@@ -69,6 +69,7 @@ import org.fossify.commons.helpers.MyContentProvider.MY_CONTENT_URI
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_SDK_30
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_OTG
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_SD
+import org.fossify.commons.helpers.OwnDialogs
 import org.fossify.commons.helpers.PERMISSION_CALL_PHONE
 import org.fossify.commons.helpers.PERMISSION_READ_STORAGE
 import org.fossify.commons.helpers.PROTECTION_FINGERPRINT
@@ -395,6 +396,39 @@ fun Activity.launchAppRatingPage() {
     }
 }
 
+/**
+ * Fork (sk7): every share of the commons goes through here — the app's own share dialog where it gave one
+ * ([OwnDialogs]), Android's sheet with [title] over it otherwise.
+ */
+internal fun Activity.openShare(send: Intent, title: Int = R.string.share_via) {
+    val own = OwnDialogs.share ?: return openShareSheet(send, title)
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        val shown = try {
+            own.share(this, send)
+        } catch (e: Exception) {
+            false
+        }
+        if (!shown) openShareSheet(send, title)
+    }
+}
+
+private fun Activity.openShareSheet(send: Intent, title: Int) {
+    try {
+        startActivity(Intent.createChooser(send, getString(title)))
+    } catch (e: ActivityNotFoundException) {
+        toast(R.string.no_app_found)
+    } catch (e: RuntimeException) {
+        if (e.cause is TransactionTooLargeException) {
+            toast(R.string.maximum_share_reached)
+        } else {
+            showErrorToast(e)
+        }
+    } catch (e: Exception) {
+        showErrorToast(e)
+    }
+}
+
 fun Activity.sharePathIntent(path: String, applicationId: String) {
     ensureBackgroundThread {
         val newUri = getFinalUriFromPath(path, applicationId) ?: return@ensureBackgroundThread
@@ -406,19 +440,7 @@ fun Activity.sharePathIntent(path: String, applicationId: String) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             grantUriPermission("android", newUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
-            try {
-                startActivity(Intent.createChooser(this, getString(R.string.share_via)))
-            } catch (e: ActivityNotFoundException) {
-                toast(R.string.no_app_found)
-            } catch (e: RuntimeException) {
-                if (e.cause is TransactionTooLargeException) {
-                    toast(R.string.maximum_share_reached)
-                } else {
-                    showErrorToast(e)
-                }
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
+            openShare(this)
         }
     }
 }
@@ -448,19 +470,7 @@ fun Activity.sharePathsIntent(paths: List<String>, applicationId: String) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putParcelableArrayListExtra(EXTRA_STREAM, newUris)
 
-                try {
-                    startActivity(Intent.createChooser(this, getString(R.string.share_via)))
-                } catch (e: ActivityNotFoundException) {
-                    toast(R.string.no_app_found)
-                } catch (e: RuntimeException) {
-                    if (e.cause is TransactionTooLargeException) {
-                        toast(R.string.maximum_share_reached)
-                    } else {
-                        showErrorToast(e)
-                    }
-                } catch (e: Exception) {
-                    showErrorToast(e)
-                }
+                openShare(this)
             }
         }
     }
@@ -495,19 +505,7 @@ fun Activity.shareTextIntent(text: String) {
             putExtra(Intent.EXTRA_TEXT, text)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-            try {
-                startActivity(Intent.createChooser(this, getString(R.string.share_via)))
-            } catch (e: ActivityNotFoundException) {
-                toast(R.string.no_app_found)
-            } catch (e: RuntimeException) {
-                if (e.cause is TransactionTooLargeException) {
-                    toast(R.string.maximum_share_reached)
-                } else {
-                    showErrorToast(e)
-                }
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
+            openShare(this)
         }
     }
 }

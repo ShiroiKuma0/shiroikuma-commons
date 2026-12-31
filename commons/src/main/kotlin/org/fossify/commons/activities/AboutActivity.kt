@@ -35,6 +35,7 @@ import org.fossify.commons.extensions.launchAppRatingPage
 import org.fossify.commons.extensions.launchMoreAppsFromUsIntent
 import org.fossify.commons.extensions.launchPurchaseThankYouIntent
 import org.fossify.commons.extensions.launchViewIntent
+import org.fossify.commons.extensions.openShare
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.APP_FAQ
@@ -248,7 +249,7 @@ class AboutActivity : BaseComposeActivity() {
             putExtra(EXTRA_TEXT, text)
             type = "text/plain"
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(createChooser(this, getString(R.string.invite_via)))
+            openShare(this, R.string.invite_via)
         }
     }
 

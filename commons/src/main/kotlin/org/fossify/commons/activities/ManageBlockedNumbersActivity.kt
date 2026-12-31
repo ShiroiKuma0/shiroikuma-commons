@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.*
@@ -34,7 +35,6 @@ import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
 import org.fossify.commons.models.BlockedNumber
 import java.io.FileOutputStream
-import java.io.OutputStream
 
 class ManageBlockedNumbersActivity : BaseSimpleActivity() {
 
@@ -46,6 +46,8 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
             add("application/octet-stream")
         }
     }.toTypedArray()
+
+    private val blockedNumberEndings = setOf(BLOCKED_NUMBERS_EXPORT_EXTENSION.removePrefix("."))
 
     private val openDocument = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -59,9 +61,24 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
         ActivityResultContracts.CreateDocument("text/plain")
     ) { uri ->
         if (uri != null) {
-            val outputStream = contentResolver.openOutputStream(uri)
-            exportBlockedNumbersTo(outputStream)
+            exportBlockedNumbersTo(uri)
         }
+    }
+
+    // Fork (sk7): the app's own file dialog, where it gave one (OwnDialogs)
+    private val ownOpen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        OwnDialogs.files?.picked(result.resultCode, result.data)?.let(::tryImportBlockedNumbersFromFile)
+    }
+
+    private val ownSave = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        OwnDialogs.files?.picked(result.resultCode, result.data)?.let(::exportBlockedNumbersTo)
+    }
+
+    /** Opens the app's own dialog; false where there is none, or it declined, or it could not be started. */
+    private fun launchOwn(launcher: ActivityResultLauncher<Intent>, dialog: OwnFileDialog.() -> Intent?): Boolean = try {
+        OwnDialogs.files?.dialog()?.let { launcher.launch(it) } != null
+    } catch (_: Exception) {
+        false
     }
 
     override fun getAppIconIDs() = intent.getIntegerArrayListExtra(APP_ICON_IDS) ?: ArrayList()
@@ -166,6 +183,8 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
     }
 
     private fun tryImportBlockedNumbers() {
+        val request = OwnFileRequest(R.string.import_blocked_numbers, blockedNumberEndings, blockedNumberMimeTypes.toList())
+        if (launchOwn(ownOpen) { open(this@ManageBlockedNumbersActivity, request) }) return
         try {
             openDocument.launch(blockedNumberMimeTypes)
         } catch (_: ActivityNotFoundException) {
@@ -249,12 +268,20 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
         }
     }
 
-    private fun exportBlockedNumbersTo(outputStream: OutputStream?) {
+    private fun exportBlockedNumbersTo(uri: Uri) {
         ensureBackgroundThread {
             val blockedNumbers = getBlockedNumbers()
             if (blockedNumbers.isEmpty()) {
                 toast(R.string.no_entries_for_exporting)
             } else {
+                // Opened only now, so that a file being replaced is not emptied for nothing. A real path is opened
+                // as a file: the resolver does not cut the old one off, and a longer one would keep its end.
+                val outputStream = try {
+                    if (uri.scheme == "file") FileOutputStream(uri.path!!) else contentResolver.openOutputStream(uri)
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                    return@ensureBackgroundThread
+                }
                 BlockedNumbersExporter.exportBlockedNumbers(blockedNumbers, outputStream) {
                     toast(
                         when (it) {
@@ -268,6 +295,11 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
     }
 
     private fun tryExportBlockedNumbers() {
+        // Our own dialog has the name field in it, so the dialog that asks for the name is left out.
+        val name = "${getString(R.string.blocked_numbers)}_${getCurrentFormattedDateTime()}$BLOCKED_NUMBERS_EXPORT_EXTENSION"
+        val request = OwnFileRequest(R.string.export_blocked_numbers, blockedNumberEndings, listOf("text/plain"), name)
+        if (launchOwn(ownSave) { save(this@ManageBlockedNumbersActivity, request) }) return
+
         ExportBlockedNumbersDialog(
             activity = this,
             path = baseConfig.lastBlockedNumbersExportPath,
