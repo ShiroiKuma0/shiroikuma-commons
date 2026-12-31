@@ -26,6 +26,24 @@ const val FAMILY_BLACK = 0xFF000000.toInt()
 private const val FAMILY_RED = 0xFFFF0000.toInt()
 private const val FAMILY_ORANGE = 0xFFFF8000.toInt()
 private const val FAMILY_ROSE = 0xFFFF3D7F.toInt()
+private const val FAMILY_HEAVY_BLUE = 0xFF0066FF.toInt()
+private const val FAMILY_LIGHT_BLUE = 0xFF00B0FF.toInt()
+private const val FAMILY_EDIT_BLUE = 0xFF4D94FF.toInt()
+private const val FAMILY_GREEN = 0xFF00FF00.toInt()
+private const val FAMILY_DIM_GOLD = 0xFFC8C800.toInt()
+private const val FAMILY_DIM_YELLOW = 0xFF8C8C00.toInt()
+private const val FAMILY_WARNING = 0xFFFF5252.toInt()
+private const val FAMILY_WHITE = 0xFFFFFFFF.toInt()
+private const val FAMILY_GREY = 0xFF9E9E9E.toInt()
+
+/** The colours a share pill can be given (sharedialog/ShareEditor); the same in every sister app, stored as chosen. */
+internal val SHARE_SWATCHES = intArrayOf(
+    0xFF3399FF.toInt(), FAMILY_YELLOW, FAMILY_DIM_YELLOW, 0xFFFF2222.toInt(), 0xFFFF8800.toInt(),
+    0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), 0xFFAA66FF.toInt(), FAMILY_WHITE,
+)
+
+/** What “Own colours” shows for an icon that has many. */
+internal val SHARE_OWN_COLORS = intArrayOf(FAMILY_ROSE, FAMILY_ORANGE, FAMILY_LIGHT_BLUE, FAMILY_HEAVY_BLUE)
 
 private const val SWITCH_OFF_BLEND = 0.55f
 private const val DIVIDER_BLEND = 0.7f
@@ -35,6 +53,8 @@ private const val SELECTED_BLEND = 0.27f
 private const val ROW_ALT_BLEND = 0.07f
 private const val SECONDARY_BLEND = 0.7f
 private const val SELECTION_ALPHA = 0x66
+private const val FILE_LINE_BLEND = 0.3f
+private const val FILE_SURROUND_ALPHA = 0xB3
 
 enum class UiRoleSection(@StringRes val labelRes: Int) {
     FOUNDATION(R.string.ui_roles_foundation),
@@ -48,6 +68,8 @@ enum class UiRoleSection(@StringRes val labelRes: Int) {
     LISTS(R.string.ui_roles_lists),
     BARS(R.string.ui_roles_bars),
     TOASTS(R.string.ui_roles_toasts),
+    SHARE(R.string.ui_roles_share),
+    FILES(R.string.ui_roles_files),
 }
 
 /** What a default is worked out from: the three foundation roles and any other role. */
@@ -76,6 +98,8 @@ enum class UiRole(
 
     // Text that is only read
     TEXT_LINK("text_link", UiRoleSection.TEXT, R.string.ui_role_text_link, { accent }),
+    TEXT_NOTE("text_note", UiRoleSection.TEXT, R.string.ui_role_text_note, { FAMILY_DIM_GOLD }),
+    TEXT_WARNING("text_warning", UiRoleSection.TEXT, R.string.ui_role_text_warning, { FAMILY_WARNING }),
 
     // Text fields
     FIELD_TEXT("field_text", UiRoleSection.FIELDS, R.string.ui_role_field_text, { text }),
@@ -157,6 +181,8 @@ enum class UiRole(
     MENU_ICON_VIEW("menu_icon_view", UiRoleSection.MENUS, R.string.ui_role_menu_icon_view, { accent }),
     MENU_ICON_SHARE("menu_icon_share", UiRoleSection.MENUS, R.string.ui_role_menu_icon_share, { FAMILY_ORANGE }),
     MENU_ICON_BLOCK("menu_icon_block", UiRoleSection.MENUS, R.string.ui_role_menu_icon_block, { FAMILY_ROSE }),
+    MENU_ICON_EDIT("menu_icon_edit", UiRoleSection.MENUS, R.string.ui_role_menu_icon_edit, { FAMILY_EDIT_BLUE }),
+    MENU_ICON_RESET("menu_icon_reset", UiRoleSection.MENUS, R.string.ui_role_menu_icon_reset, { FAMILY_GREEN }),
     MENU_DESTRUCTIVE("menu_destructive", UiRoleSection.MENUS, R.string.ui_role_menu_destructive, { of(BUTTON_DESTRUCTIVE) }),
 
     // Lists
@@ -195,6 +221,49 @@ enum class UiRole(
     TOAST_GROUND("toast_ground", UiRoleSection.TOASTS, R.string.ui_role_toast_ground, { background }),
     TOAST_FRAME("toast_frame", UiRoleSection.TOASTS, R.string.ui_role_toast_frame, { accent }),
     TOAST_TEXT("toast_text", UiRoleSection.TOASTS, R.string.ui_role_toast_text, { accent }),
+
+    // 7.1.3-sk8: the share dialog (sharedialog/)
+    COUNT_TEXT("count_text", UiRoleSection.SHARE, R.string.ui_role_count_text, { FAMILY_DIM_GOLD }),
+    COUNT_GROUND("count_ground", UiRoleSection.SHARE, R.string.ui_role_count_ground, { background }),
+    SHARE_TILE("share_tile", UiRoleSection.SHARE, R.string.ui_role_share_tile, { FAMILY_DIM_YELLOW }),
+    SHARE_CHOSEN("share_chosen", UiRoleSection.SHARE, R.string.ui_role_share_chosen, { accent }),
+    SHARE_CAUTION("share_caution", UiRoleSection.SHARE, R.string.ui_role_share_caution, { FAMILY_ORANGE }),
+
+    // 7.1.3-sk8: the file dialog (filedialog/), its search and filters
+    FILE_SURROUND(
+        "file_surround", UiRoleSection.FILES, R.string.ui_role_file_surround,
+        { ColorUtils.setAlphaComponent(background, FILE_SURROUND_ALPHA) },
+    ),
+    FILE_SAVE("file_save", UiRoleSection.FILES, R.string.ui_role_file_save, { FAMILY_ORANGE }),
+    FILE_OPEN("file_open", UiRoleSection.FILES, R.string.ui_role_file_open, { FAMILY_LIGHT_BLUE }),
+    FILE_DIRECTORY("file_directory", UiRoleSection.FILES, R.string.ui_role_file_directory, { FAMILY_HEAVY_BLUE }),
+    FILE_NAME("file_name", UiRoleSection.FILES, R.string.ui_role_file_name, { FAMILY_LIGHT_BLUE }),
+    FILE_BOX_FRAME("file_box_frame", UiRoleSection.FILES, R.string.ui_role_file_box_frame, { of(MENU_DIVIDER) }),
+    FILE_MARK("file_mark", UiRoleSection.FILES, R.string.ui_role_file_mark, { accent }),
+    FILE_BACK("file_back", UiRoleSection.FILES, R.string.ui_role_file_back, { FAMILY_DIM_YELLOW }),
+    FILE_TOOL("file_tool", UiRoleSection.FILES, R.string.ui_role_file_tool, { accent }),
+    FILE_ROW_LINE("file_row_line", UiRoleSection.FILES, R.string.ui_role_file_row_line, { toward(accent, FILE_LINE_BLEND) }),
+    FILE_GRIP("file_grip", UiRoleSection.FILES, R.string.ui_role_file_grip, { accent }),
+    FILE_SEARCH_NAME("file_search_name", UiRoleSection.FILES, R.string.ui_role_file_search_name, { FAMILY_ROSE }),
+    FILE_SEARCH_TAGS("file_search_tags", UiRoleSection.FILES, R.string.ui_role_file_search_tags, { FAMILY_LIGHT_BLUE }),
+    FILE_SEARCH_REGEX("file_search_regex", UiRoleSection.FILES, R.string.ui_role_file_search_regex, { FAMILY_ORANGE }),
+    FILE_SEARCH_HOW("file_search_how", UiRoleSection.FILES, R.string.ui_role_file_search_how, { FAMILY_HEAVY_BLUE }),
+    FOUND_KINDS("found_kinds", UiRoleSection.FILES, R.string.ui_role_found_kinds, { FAMILY_HEAVY_BLUE }),
+    FOUND_CODES("found_codes", UiRoleSection.FILES, R.string.ui_role_found_codes, { accent }),
+    FOUND_YEARS("found_years", UiRoleSection.FILES, R.string.ui_role_found_years, { FAMILY_ORANGE }),
+    FOUND_DIRECTORIES("found_directories", UiRoleSection.FILES, R.string.ui_role_found_directories, { FAMILY_WHITE }),
+    FOUND_PICTURES("found_pictures", UiRoleSection.FILES, R.string.ui_role_found_pictures, { FAMILY_LIGHT_BLUE }),
+    FOUND_VIDEOS("found_videos", UiRoleSection.FILES, R.string.ui_role_found_videos, { FAMILY_ROSE }),
+    FOUND_AUDIO("found_audio", UiRoleSection.FILES, R.string.ui_role_found_audio, { FAMILY_ORANGE }),
+    FOUND_DOCUMENTS("found_documents", UiRoleSection.FILES, R.string.ui_role_found_documents, { accent }),
+    FOUND_ARCHIVES("found_archives", UiRoleSection.FILES, R.string.ui_role_found_archives, { FAMILY_DIM_YELLOW }),
+    FOUND_APPS("found_apps", UiRoleSection.FILES, R.string.ui_role_found_apps, { FAMILY_RED }),
+    FOUND_OTHER("found_other", UiRoleSection.FILES, R.string.ui_role_found_other, { FAMILY_GREY }),
+    FILTER_ON("filter_on", UiRoleSection.FILES, R.string.ui_role_filter_on, { accent }),
+    FILTER_OFF("filter_off", UiRoleSection.FILES, R.string.ui_role_filter_off, { of(MENU_DIVIDER) }),
+    FILTER_GLOW("filter_glow", UiRoleSection.FILES, R.string.ui_role_filter_glow, { accent }),
+    FILTER_BADGE("filter_badge", UiRoleSection.FILES, R.string.ui_role_filter_badge, { accent }),
+    FILTER_COUNT("filter_count", UiRoleSection.FILES, R.string.ui_role_filter_count, { accent }),
     ;
 
     val prefKey: String get() = UI_ROLE_PREFIX + key
@@ -220,3 +289,15 @@ fun Context.setUiColor(role: UiRole, color: Int) = baseConfig.setUiRole(role, co
 fun Context.resetUiColor(role: UiRole) = baseConfig.clearUiRole(role)
 
 fun Context.resetAllUiColors() = baseConfig.clearAllUiRoles()
+
+/** 7.1.3-sk8: the measures of the file dialog's filters that an app offers on its UI page; stored under [prefKey], in dp. */
+enum class UiSize(val prefKey: String, @StringRes val labelRes: Int, val defaultDp: Int) {
+    FILTER_BAR("theme_filter_bar", R.string.ui_size_filter_bar, 6),
+    FILTER_BAR_CHOSEN("theme_filter_bar_chosen", R.string.ui_size_filter_bar_chosen, 10),
+    FILTER_BADGE("theme_filter_badge_size", R.string.ui_size_filter_badge, 18),
+    FILTER_CHIP("theme_filter_chip", R.string.ui_size_filter_chip, 34),
+}
+
+fun Context.uiSize(size: UiSize): Int = baseConfig.uiSize(size)
+
+fun Context.setUiSize(size: UiSize, dp: Int) = baseConfig.setUiSize(size, dp)

@@ -656,6 +656,40 @@ open class BaseConfig(val context: Context) {
         editor.apply()
     }
 
+    // shiroikuma (7.1.3-sk8): what the file dialog and the share dialog keep. Under "theme_", which the apps' settings
+    // exports carry, and under the same keys as in shiroikuma-denwa, whose own copies of the dialogs came first: stored,
+    // never rename one.
+    fun uiSize(size: UiSize): Int = prefs.getInt(size.prefKey, size.defaultDp)
+
+    fun setUiSize(size: UiSize, dp: Int) = prefs.edit().putInt(size.prefKey, dp).apply()
+
+    /** How the filters of the file dialog's search are arranged. */
+    var fileFilterLayout: String
+        get() = prefs.getString(FILE_FILTER_LAYOUT, "")!!
+        set(layout) = prefs.edit().putString(FILE_FILTER_LAYOUT, layout).apply()
+
+    /** The path of the tag list, an Org file all of our apps share; an app sets it on its UI page. Empty: none. */
+    var tagListPath: String
+        get() = prefs.getString(TAG_LIST_PATH, "")!!
+        set(path) = prefs.edit().putString(TAG_LIST_PATH, path).apply()
+
+    /** The share dialog's order, direct targets, hidden apps and edits, as JSON; read and written by sharedialog/ShareLinks only. */
+    internal var shareOrder: String
+        get() = prefs.getString(SHARE_ORDER, "")!!
+        set(order) = prefs.edit().putString(SHARE_ORDER, order).apply()
+
+    internal val shareLinks: String get() = prefs.getString(SHARE_LINKS, "")!!
+
+    internal var shareHidden: String
+        get() = prefs.getString(SHARE_HIDDEN, "")!!
+        set(hidden) = prefs.edit().putString(SHARE_HIDDEN, hidden).apply()
+
+    internal val shareEdits: String get() = prefs.getString(SHARE_EDITS, "")!!
+
+    /** The three belong together: a pill whose key changes takes its place and its edits along. */
+    internal fun keepShare(order: String, links: String, edits: String) = prefs.edit()
+        .putString(SHARE_ORDER, order).putString(SHARE_LINKS, links).putString(SHARE_EDITS, edits).apply()
+
     // The frame drawn around every dialog: its width in dp (0 = no frame). Its colour is UiRole.DIALOG_FRAME.
     var dialogBorderWidth: Int
         get() = prefs.getInt(DIALOG_BORDER_WIDTH, 0)

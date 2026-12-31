@@ -67,16 +67,16 @@ class ManageBlockedNumbersActivity : BaseSimpleActivity() {
 
     // Fork (sk7): the app's own file dialog, where it gave one (OwnDialogs)
     private val ownOpen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        OwnDialogs.files?.picked(result.resultCode, result.data)?.let(::tryImportBlockedNumbersFromFile)
+        OwnDialogs.filesFor(this)?.picked(result.resultCode, result.data)?.let(::tryImportBlockedNumbersFromFile)
     }
 
     private val ownSave = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        OwnDialogs.files?.picked(result.resultCode, result.data)?.let(::exportBlockedNumbersTo)
+        OwnDialogs.filesFor(this)?.picked(result.resultCode, result.data)?.let(::exportBlockedNumbersTo)
     }
 
     /** Opens the app's own dialog; false where there is none, or it declined, or it could not be started. */
     private fun launchOwn(launcher: ActivityResultLauncher<Intent>, dialog: OwnFileDialog.() -> Intent?): Boolean = try {
-        OwnDialogs.files?.dialog()?.let { launcher.launch(it) } != null
+        OwnDialogs.filesFor(this)?.dialog()?.let { launcher.launch(it) } != null
     } catch (_: Exception) {
         false
     }

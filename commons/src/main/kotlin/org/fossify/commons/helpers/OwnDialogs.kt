@@ -5,12 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
+import org.fossify.commons.extensions.baseConfig
+import org.fossify.commons.filedialog.CommonsFileDialog
+import org.fossify.commons.sharedialog.ShareDialogActivity
 
 /**
  * Fork addition (7.1.3-sk7): the app's own file dialog and share dialog, for the places where the commons
  * itself saves, opens or shares something. The app sets them once, in its `Application.onCreate` — not in an
  * activity, so that they are there again when the process is started anew under a waiting result. Where one is
- * null, or declines, Android's picker or share sheet opens as in stock Commons.
+ * null, the commons' own dialogs open (filedialog/, sharedialog/; since sk8) when the app has the family's look
+ * (BaseConfig.pillDialogButtons), and otherwise, or where the dialog declines, Android's picker or share sheet.
  */
 object OwnDialogs {
     @Volatile
@@ -18,6 +22,13 @@ object OwnDialogs {
 
     @Volatile
     var share: OwnShareDialog? = null
+
+    /** The one in use; null for Android's own. */
+    internal fun filesFor(context: Context): OwnFileDialog? =
+        files ?: CommonsFileDialog.takeIf { context.baseConfig.pillDialogButtons }
+
+    internal fun shareFor(context: Context): OwnShareDialog? =
+        share ?: ShareDialogActivity.takeIf { context.baseConfig.pillDialogButtons }
 }
 
 /**

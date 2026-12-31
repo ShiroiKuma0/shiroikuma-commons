@@ -780,3 +780,11 @@ fun getJavaDayOfWeekFromISO(isoDayOfWeek: Int): Int {
     // Java: Sun=1, ..., Sat=7
     return (isoDayOfWeek % 7) + 1
 }
+
+// shiroikuma (7.1.3-sk8): the file dialog and the share dialog; stored keys, never rename one
+const val FILE_FILTER_LAYOUT = "theme_file_filter_layout"
+const val TAG_LIST_PATH = "theme_tag_list_path"
+const val SHARE_ORDER = "theme_share_order"
+const val SHARE_LINKS = "theme_share_links"
+const val SHARE_HIDDEN = "theme_share_hidden"
+const val SHARE_EDITS = "theme_share_edits"

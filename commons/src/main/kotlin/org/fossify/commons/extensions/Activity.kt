@@ -397,11 +397,11 @@ fun Activity.launchAppRatingPage() {
 }
 
 /**
- * Fork (sk7): every share of the commons goes through here — the app's own share dialog where it gave one
- * ([OwnDialogs]), Android's sheet with [title] over it otherwise.
+ * Fork (sk7): every share goes through here, an app's own too — the share dialog ([OwnDialogs] says which one),
+ * or Android's sheet with [title] over it. [send] is an ACTION_SEND or ACTION_SEND_MULTIPLE, not a chooser around one.
  */
-internal fun Activity.openShare(send: Intent, title: Int = R.string.share_via) {
-    val own = OwnDialogs.share ?: return openShareSheet(send, title)
+fun Activity.openShare(send: Intent, title: Int = R.string.share_via) {
+    val own = OwnDialogs.shareFor(this) ?: return openShareSheet(send, title)
     runOnUiThread {
         if (isFinishing || isDestroyed) return@runOnUiThread
         val shown = try {

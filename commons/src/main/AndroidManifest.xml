@@ -8,6 +8,27 @@
         <!-- Fork (sk10): our Contacts fork, whose provider getMyContactsCursor() reads first. -->
         <package android:name="shiroikuma.renrakusaki" />
         <package android:name="shiroikuma.renrakusaki.debug" />
+
+        <!-- Fork (sk8): the share dialog (sharedialog/): every app that takes files or a text, the sister apps with
+             direct targets, and every app that can be opened, whose icon a share pill can wear. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
     </queries>
 
     <!-- Fork (sk10): read our Contacts fork's private contacts. Signature-level on its side, so it is
@@ -85,6 +106,30 @@
         <activity
             android:name=".activities.AppLockActivity"
             android:exported="false" />
+
+        <!-- Fork (sk8): see-through, and never rebuilt when the phone is folded or turned. The file dialog needs the app to
+             declare MANAGE_EXTERNAL_STORAGE; without that Android's picker opens. -->
+        <activity
+            android:name=".filedialog.FileDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode"
+            android:exported="false"
+            android:theme="@style/SeeThroughDialogTheme" />
+
+        <activity
+            android:name=".sharedialog.ShareDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode"
+            android:exported="false"
+            android:theme="@style/SeeThroughDialogTheme" />
+
+        <provider
+            android:name=".sharedialog.ShareFileProvider"
+            android:authorities="${applicationId}.sk_share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sk_share_paths" />
+        </provider>
 
         <receiver
             android:name=".receivers.FossifyBroadcastReceiver"

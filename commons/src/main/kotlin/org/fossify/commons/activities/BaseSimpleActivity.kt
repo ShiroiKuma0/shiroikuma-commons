@@ -1,7 +1,5 @@
 package org.fossify.commons.activities
 
-import org.fossify.commons.helpers.uiColor
-import org.fossify.commons.helpers.UiRole
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.RecoverableSecurityException
@@ -40,6 +38,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.get
 import androidx.core.view.size
+import java.io.File
+import java.io.OutputStream
+import java.util.regex.Pattern
 import org.fossify.commons.R
 import org.fossify.commons.asynctasks.CopyMoveTask
 import org.fossify.commons.dialogs.ConfirmationDialog
@@ -95,6 +96,7 @@ import org.fossify.commons.extensions.storeAndroidTreeUri
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.updateOTGPathFromPartition
 import org.fossify.commons.extensions.writeLn
+import org.fossify.commons.filedialog.SkFiles
 import org.fossify.commons.helpers.APP_FAQ
 import org.fossify.commons.helpers.APP_ICON_IDS
 import org.fossify.commons.helpers.APP_LAUNCHER_NAME
@@ -114,6 +116,8 @@ import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_SDK_30
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_OTG
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_SD
+import org.fossify.commons.helpers.OwnDialogs
+import org.fossify.commons.helpers.OwnFileRequest
 import org.fossify.commons.helpers.PERMISSION_POST_NOTIFICATIONS
 import org.fossify.commons.helpers.PERMISSION_READ_MEDIA_VISUAL_USER_SELECTED
 import org.fossify.commons.helpers.REQUEST_APP_UNLOCK
@@ -122,6 +126,7 @@ import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
 import org.fossify.commons.helpers.SD_OTG_SHORT
 import org.fossify.commons.helpers.SELECT_EXPORT_SETTINGS_FILE_INTENT
 import org.fossify.commons.helpers.SHOW_FAQ_BEFORE_MAIL
+import org.fossify.commons.helpers.UiRole
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.getConflictResolution
 import org.fossify.commons.helpers.isQPlus
@@ -129,13 +134,11 @@ import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.helpers.isUpsideDownCakePlus
 import org.fossify.commons.helpers.sumByLong
+import org.fossify.commons.helpers.uiColor
 import org.fossify.commons.interfaces.CopyMoveListener
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.FileDirItem
 import org.fossify.commons.views.MyAppBarLayout
-import java.io.File
-import java.io.OutputStream
-import java.util.regex.Pattern
 
 abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
     var copyMoveCallback: ((destinationPath: String) -> Unit)? = null
@@ -520,9 +523,16 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             } else {
                 funAfterSAFPermission?.invoke(false)
             }
-        } else if (requestCode == SELECT_EXPORT_SETTINGS_FILE_INTENT && resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-            val outputStream = contentResolver.openOutputStream(resultData.data!!)
-            exportSettingsTo(outputStream, configItemsToExport)
+        } else if (requestCode == SELECT_EXPORT_SETTINGS_FILE_INTENT && resultCode == RESULT_OK && resultData != null) {
+            // Fork (sk8): the answer of our own file dialog, or of Android's picker
+            val picked = resultData.data ?: OwnDialogs.filesFor(this)?.picked(resultCode, resultData)
+            if (picked != null) {
+                try {
+                    exportSettingsTo(SkFiles.write(this, picked), configItemsToExport)
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                }
+            }
         } else if (requestCode == DELETE_FILE_SDK_30_HANDLER) {
             funAfterSdk30Action?.invoke(resultCode == RESULT_OK)
         } else if (requestCode == RECOVERABLE_SECURITY_HANDLER) {
@@ -1237,6 +1247,17 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
 
     fun exportSettings(configItems: LinkedHashMap<String, Any>) {
         configItemsToExport = configItems
+        // Fork (sk8): our own file dialog has the name field in it, so the dialog that asks for the name is left out.
+        val request = OwnFileRequest(R.string.export_settings, setOf("txt"), listOf("text/plain"), "${getExportSettingsFilename()}.txt")
+        val own = OwnDialogs.filesFor(this)?.save(this, request)
+        if (own != null) {
+            try {
+                startActivityForResult(own, SELECT_EXPORT_SETTINGS_FILE_INTENT)
+                return
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
+
         ExportSettingsDialog(
             activity = this,
             defaultFilename = getExportSettingsFilename(),
