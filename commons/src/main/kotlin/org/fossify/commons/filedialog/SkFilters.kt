@@ -286,6 +286,11 @@ class FilterHeadState internal constructor(val screen: String) {
         if (moved) save()
     }
 
+    /** A tap on [item]. The chip sees the lifting finger before the drag does: one that was held and never moved says what it does. */
+    internal fun tapped(item: FilterItem) {
+        if (dragKey == null) item.onToggle() else { val held = ghost; cancel(); help = held }
+    }
+
     internal fun cancel() {
         dragKey = null; dragZone = null; ghost = null; ghostHeading = null
         layout = FilterLayout.read(SkUi.filterLayout, screen)
@@ -452,7 +457,7 @@ fun FilterRow(head: FilterHeadState, tokens: List<FilterItem>, groups: List<Filt
                 pinned.isNotEmpty() -> pinned.forEach { item ->
                     key(item.key) {
                         FilterChip(
-                            item.label, item.color, on = false, onClick = item.onToggle, icon = item.icon, count = item.count,
+                            item.label, item.color, on = false, onClick = { head.tapped(item) }, icon = item.icon, count = item.count,
                             modifier = Modifier.draggableFilter(head, ZONE_ROW, item.key, item, null, density) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                         )
                     }
@@ -526,7 +531,7 @@ fun FilterFoldUnder(head: FilterHeadState, groups: List<FilterGroup>, onClear: (
                     val chip: @Composable (FilterItem) -> Unit = { item ->
                         key(item.key) {
                             FilterChip(
-                                item.label, item.color, item.on, item.onToggle, icon = item.icon, count = item.count,
+                                item.label, item.color, item.on, { head.tapped(item) }, icon = item.icon, count = item.count,
                                 modifier = if (item.fixed) Modifier.onGloballyPositioned { c -> head.bounds[head.boundsKey(group.key, item.key)] = c.boundsInWindow() }
                                 else Modifier.draggableFilter(head, group.key, item.key, item, null, density) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                             )

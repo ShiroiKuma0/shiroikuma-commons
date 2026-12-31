@@ -85,6 +85,7 @@ internal class ShareDialog private constructor(
     // Closed only to be opened anew: the see-through activity behind it stays.
     private var isReopening = false
     private val adapter = Adapter()
+    private val drag = Drag()
     private val list = RecyclerView(activity)
     private var dialog: AlertDialog? = null
 
@@ -116,7 +117,7 @@ internal class ShareDialog private constructor(
         // Below the last line there is room for the button that floats over the list.
         list.setPadding(dp(13f) - dp(FRAME_DP), dp(4f), dp(13f) - dp(FRAME_DP), dp(46f))
         list.clipToPadding = false
-        ItemTouchHelper(Drag()).attachToRecyclerView(list)
+        ItemTouchHelper(drag).attachToRecyclerView(list)
 
         val cancel = TextView(activity).apply {
             setText(R.string.cancel)
@@ -485,7 +486,8 @@ internal class ShareDialog private constructor(
                 holder.label.text = target.label
                 holder.label.setTextColor(target.pill.textColor(activity, target.edit))
                 holder.row.background = pill(target, held = false)
-                holder.row.setOnClickListener { sendTo(target) }
+                // a finger that was held and never moved lifts as a tap too: that one opens the menu
+                holder.row.setOnClickListener { if (!drag.isHolding) sendTo(target) }
             }
         }
     }
@@ -493,6 +495,9 @@ internal class ShareDialog private constructor(
     private inner class Drag : ItemTouchHelper.Callback() {
         private var moved = false
         private var held: Target? = null
+
+        /** From the long press until the pill has settled again, which is after the finger was lifted. */
+        val isHolding get() = held != null
 
         override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
             if (viewHolder.itemViewType == TYPE_ADD) return 0
