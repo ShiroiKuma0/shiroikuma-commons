@@ -277,8 +277,9 @@ internal class ShareDialog private constructor(
     private fun toLink(link: ShareLink): Intent? {
         var files = filesOf(send)
         var type = send.type ?: "*/*"
-        // a mail names itself, not what it carries
-        if (type.startsWith("message/") && files.isNotEmpty()) type = files.map { activity.contentResolver.getType(it) }.distinct().singleOrNull() ?: "*/*"
+        // the type of a mail is that of the letter, not of the files in it
+        val isMail = send.hasExtra(Intent.EXTRA_EMAIL) || type.startsWith("message/")
+        if (isMail && files.isNotEmpty()) type = files.map { activity.contentResolver.getType(it) }.distinct().singleOrNull() ?: "*/*"
         if (files.isEmpty()) {
             val text = textOf(send) ?: return null
             val subject = send.getStringExtra(Intent.EXTRA_SUBJECT)
