@@ -2,6 +2,7 @@ package org.fossify.commons.activities
 
 import android.app.Activity
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.biometric.auth.AuthPromptHost
@@ -17,12 +18,15 @@ import org.fossify.commons.extensions.onGlobalLayout
 import org.fossify.commons.extensions.overrideActivityTransition
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.PROTECTION_FINGERPRINT
+import org.fossify.commons.helpers.inAppLanguage
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.interfaces.HashListener
 
 class AppLockActivity : EdgeToEdgeActivity(), HashListener {
 
     private val binding by viewBinding(ActivityAppLockBinding::inflate)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         overrideActivityTransition()

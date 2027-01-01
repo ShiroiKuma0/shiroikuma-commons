@@ -389,6 +389,17 @@ should use these commons dialogs only, no system etc. dialogs.” So:
 
 **Re-apply when rebasing.**
 
+## The app's own language, and `createIn` (`7.1.3-sk12`, 2027-01-01)
+
+- **`helpers/AppLanguage.kt`**: an app that lets its user choose the language sets `AppLanguage.tag` once in
+  `Application.onCreate` (a BCP 47 tag; null or empty = the phone's). Every activity of the commons that shows something goes
+  through `Context.inAppLanguage()` in `attachBaseContext`, which also holds the old “Use English language” switch. **A new
+  activity here does the same.** Consumers: yotehyo and renrakusaki.
+- **`SkFiles.createIn`** refuses a name that is not a bare one (`../x` leaves the directory) and numbers a taken one
+  (“name (1).zip”), as Android's directories do: the caller asks the result for its name.
+
+**Re-apply when rebasing.**
+
 ## The file dialog and the share dialog (`7.1.3-sk8`)
 
 Ported from 白い熊 電話 +137; the form is the global skill “black-yellow-theme”, sections “File dialog” and “Share

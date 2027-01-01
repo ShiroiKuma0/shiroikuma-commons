@@ -4,6 +4,19 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk12 — 2027-01-01
+
+### 白い熊 Commons
+
+- **The screens of the commons follow the app's own language**, where an app has such a setting: the file dialog, the share dialog, About, the blocked numbers, the app lock and the others. The app sets `AppLanguage.tag` once in its `Application.onCreate`; without it nothing changes.
+- **A file is never created outside the chosen directory**: `SkFiles.createIn` refuses a name such as `../x`.
+- **A name that is taken gets a number** in `SkFiles.createIn`, “name (1).zip”, as in Android's own directories. Until now no file was created. The result carries the name that was given.
+- Published as `org.fossify:commons:7.1.3-sk12`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk11 — 2027-01-01
 
 ### 白い熊 Commons

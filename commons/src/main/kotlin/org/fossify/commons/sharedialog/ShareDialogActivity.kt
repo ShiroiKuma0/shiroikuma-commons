@@ -13,13 +13,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import androidx.core.view.WindowCompat
 import org.fossify.commons.R
-import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.filedialog.OpenFile
 import org.fossify.commons.filedialog.OpenRequest
 import org.fossify.commons.filedialog.SkFileKind
-import org.fossify.commons.helpers.MyContextWrapper
-import org.fossify.commons.helpers.isTiramisuPlus
+import org.fossify.commons.helpers.inAppLanguage
 
 /**
  * The see-through activity the share dialog stands in, over whatever screen shares something: a Compose screen can open it as
@@ -81,11 +79,7 @@ class ShareDialogActivity : AppCompatActivity() {
         fitShareWindow(this, dialog)
     }
 
-    override fun attachBaseContext(newBase: Context) {
-        // as BaseSimpleActivity does for every other screen
-        val english = newBase.baseConfig.useEnglish && !isTiramisuPlus()
-        super.attachBaseContext(if (english) MyContextWrapper(newBase).wrap(newBase, "en") else newBase)
-    }
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

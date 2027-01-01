@@ -112,7 +112,6 @@ import org.fossify.commons.helpers.CONFLICT_SKIP
 import org.fossify.commons.helpers.CREATE_DOCUMENT_SDK_30
 import org.fossify.commons.helpers.EXTERNAL_STORAGE_PROVIDER_AUTHORITY
 import org.fossify.commons.helpers.MEDIUM_ALPHA
-import org.fossify.commons.helpers.MyContextWrapper
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_SDK_30
@@ -129,6 +128,7 @@ import org.fossify.commons.helpers.SHOW_FAQ_BEFORE_MAIL
 import org.fossify.commons.helpers.UiRole
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.getConflictResolution
+import org.fossify.commons.helpers.inAppLanguage
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.helpers.isTiramisuPlus
@@ -257,13 +257,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         return true
     }
 
-    override fun attachBaseContext(newBase: Context) {
-        if (newBase.baseConfig.useEnglish && !isTiramisuPlus()) {
-            super.attachBaseContext(MyContextWrapper(newBase).wrap(newBase, "en"))
-        } else {
-            super.attachBaseContext(newBase)
-        }
-    }
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
     fun registerBackPressedCallback() {
         backCallback = onBackPressedDispatcher.addCallback(this) {

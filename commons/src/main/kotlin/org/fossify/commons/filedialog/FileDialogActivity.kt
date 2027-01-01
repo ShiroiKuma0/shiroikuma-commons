@@ -28,10 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import java.io.File
 import org.fossify.commons.R
-import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.helpers.MyContextWrapper
-import org.fossify.commons.helpers.isTiramisuPlus
+import org.fossify.commons.helpers.inAppLanguage
 
 /**
  * The one file dialog, in a see-through activity of its own: the screen that asked stays in sight around it, and its answer
@@ -55,11 +53,7 @@ class FileDialogActivity : ComponentActivity() {
     private var onAccessPage = false
     private var leftForAccessPage = false
 
-    override fun attachBaseContext(newBase: Context) {
-        // as ComponentActivity does for every other screen
-        val english = newBase.baseConfig.useEnglish && !isTiramisuPlus()
-        super.attachBaseContext(if (english) MyContextWrapper(newBase).wrap(newBase, "en") else newBase)
-    }
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

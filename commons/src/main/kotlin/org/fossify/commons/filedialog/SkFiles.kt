@@ -44,11 +44,28 @@ object SkFiles {
         if (isPath(at)) DocumentFile.fromFile(File(at.path!!)) else DocumentFile.fromTreeUri(context, at)
     }.getOrNull()?.takeIf { it.isDirectory }
 
-    /** A new file in [parent]. A real directory gets it by its whole name: DocumentFile would add the ending once more. */
+    /**
+     * A new file in [parent], never one that is there already: a taken [name] gets a number, as Android's own directories do it,
+     * so ask the result for its name. Null where it cannot be made, and where [name] is not a bare name: "../x" would lead out
+     * of the directory. A real directory gets the whole name: DocumentFile would add the ending once more.
+     */
     fun createIn(parent: DocumentFile, mime: String, name: String): DocumentFile? {
+        if (!isName(name)) return null
         if (!isPath(parent.uri)) return parent.createFile(mime, name)
-        val file = File(parent.uri.path!!, name)
-        return if (runCatching { file.createNewFile() }.getOrDefault(false)) DocumentFile.fromFile(file) else null
+        val directory = File(parent.uri.path!!)
+        while (true) {
+            val file = File(directory, freeName(name) { File(directory, it).exists() })
+            if (runCatching { file.createNewFile() }.getOrDefault(false)) return DocumentFile.fromFile(file)
+            // taken by another in this very moment: the next number; otherwise the directory does not let us
+            if (!file.exists()) return null
+        }
+    }
+
+    /** [name], or where it is taken the first free one of "name (1).ending", "name (2).ending" … */
+    internal fun freeName(name: String, taken: (String) -> Boolean): String {
+        if (!taken(name)) return name
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        return generateSequence(1) { it + 1 }.map { "${name.take(dot)} ($it)${name.drop(dot)}" }.first { !taken(it) }
     }
 
     /** The path of a directory or a file as it is shown, whichever form its address has. */
