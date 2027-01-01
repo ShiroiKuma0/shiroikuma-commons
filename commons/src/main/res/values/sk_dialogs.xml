@@ -6,8 +6,7 @@
     <string name="sk_app_picker_title">App icon</string>
     <string name="sk_cancel">Cancel</string>
     <string name="sk_files_access">Access to all files</string>
-    <string name="sk_files_access_no">Use Android’s picker</string>
-    <string name="sk_files_access_why">To show the directories and files of the phone in its own dialog, the app needs access to all files. Without it, Android’s file picker is used.</string>
+    <string name="sk_files_access_why">To show the directories and files of the phone, the app needs access to all files. Without it, no file can be saved or opened.</string>
     <string name="sk_files_access_yes">Grant</string>
     <string name="sk_files_access_later">Not now</string>
     <string name="sk_files_access_start">The app needs access to all files to save and open your files in its own dialog.</string>
@@ -24,6 +23,7 @@
     <string name="sk_files_kind_font">Font files (TTF, OTF, TTC)</string>
     <string name="sk_files_kind_org">Org files (ORG)</string>
     <string name="sk_files_kind_picture">Pictures (JPG, PNG, WebP and others)</string>
+    <string name="sk_files_kind_sound">Sounds (MP3, OGG, WAV and others)</string>
     <string name="sk_files_location">Location</string>
     <string name="sk_files_look">How the list looks</string>
     <string name="sk_files_look_columns">Columns</string>

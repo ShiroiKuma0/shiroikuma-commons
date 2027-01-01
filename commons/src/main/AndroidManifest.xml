@@ -108,7 +108,7 @@
             android:exported="false" />
 
         <!-- Fork (sk8): see-through, and never rebuilt when the phone is folded or turned. The file dialog needs the app to
-             declare MANAGE_EXTERNAL_STORAGE; without that Android's picker opens. -->
+             declare MANAGE_EXTERNAL_STORAGE; without that no file can be chosen. -->
         <activity
             android:name=".filedialog.FileDialogActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode|colorMode|touchscreen"

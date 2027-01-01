@@ -5,9 +5,8 @@
     <string name="sk_app_picker_hint">名前またはアプリ ID</string>
     <string name="sk_app_picker_title">アプリのアイコン</string>
     <string name="sk_cancel">キャンセル</string>
-    <string name="sk_files_access">すべてのファイルへのアクセス</string>
-    <string name="sk_files_access_no">Android の選択画面を使う</string>
-    <string name="sk_files_access_why">端末のディレクトリとファイルをアプリ自身のダイアログで表示するには、すべてのファイルへのアクセスが必要です。許可しない場合は、Android のファイル選択画面を使います。</string>
+    <string name="sk_files_access">全ファイルへのアクセス</string>
+    <string name="sk_files_access_why">端末のディレクトリとファイルを表示するには、すべてのファイルへのアクセスが必要です。許可しない場合は、ファイルを保存したり開いたりできません。</string>
     <string name="sk_files_access_yes">許可する</string>
     <string name="sk_files_access_later">後で</string>
     <string name="sk_files_access_start">アプリ自身のダイアログでファイルを保存したり開いたりするには、すべてのファイルへのアクセスが必要です。</string>
@@ -24,6 +23,7 @@
     <string name="sk_files_kind_font">フォントファイル（TTF、OTF、TTC）</string>
     <string name="sk_files_kind_org">Org ファイル（ORG）</string>
     <string name="sk_files_kind_picture">画像（JPG、PNG、WebP など）</string>
+    <string name="sk_files_kind_sound">音声（MP3、OGG、WAV など）</string>
     <string name="sk_files_location">場所</string>
     <string name="sk_files_look">一覧の表示形式</string>
     <string name="sk_files_look_columns">複数列</string>

@@ -2,12 +2,12 @@ package org.fossify.commons.filedialog
 
 import android.content.Context
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import java.io.File
 import org.fossify.commons.R
 import org.fossify.commons.extensions.baseConfig
+import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.MyContextWrapper
 import org.fossify.commons.helpers.isTiramisuPlus
 
@@ -37,8 +38,8 @@ import org.fossify.commons.helpers.isTiramisuPlus
  * arrives there as an activity result, also when that screen was rebuilt meanwhile (the phone folded, say). This activity
  * itself is never rebuilt for a change of the screen — see its configChanges —, so what was typed and marked stays.
  *
- * Without the access to all files it asks for that first, with a word why. Where it is refused — here, or on the system's
- * page — Android's picker comes instead, now and from then on, until the access is given on the UI page.
+ * Without the access to all files it asks for that first, with a word why, each time. Where it is not given, nothing is chosen:
+ * Android's picker never comes (白い熊, 2027-01-01: only the dialogs of the commons, no system ones).
  *
  * Opened only by the contracts in FileDialogContracts.kt.
  */
@@ -53,12 +54,6 @@ class FileDialogActivity : ComponentActivity() {
     private var choosing by mutableStateOf(false)
     private var onAccessPage = false
     private var leftForAccessPage = false
-
-    private val systemPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        // handed on as it came: the right to the file goes by that intent, and would end with this activity
-        if (allPicked(result.resultCode, result.data).isNotEmpty()) setResult(RESULT_OK, result.data)
-        finish()
-    }
 
     override fun attachBaseContext(newBase: Context) {
         // as ComponentActivity does for every other screen
@@ -78,7 +73,7 @@ class FileDialogActivity : ComponentActivity() {
         start = intent.getStringExtra(EXTRA_START)?.let(Uri::parse)
         name = intent.getStringExtra(EXTRA_NAME).orEmpty()
         several = intent.getBooleanExtra(EXTRA_SEVERAL, false)
-        asking = !SkFiles.allowed && savedInstanceState == null
+        asking = !SkFiles.allowed
         choosing = SkFiles.allowed
         setContent { Themed { if (asking) AskForAccess() else if (choosing) Choose() } }
     }
@@ -94,7 +89,7 @@ class FileDialogActivity : ComponentActivity() {
         if (!leftForAccessPage) return
         onAccessPage = false
         leftForAccessPage = false
-        if (SkFiles.allowed) choosing = true else refuse()
+        if (SkFiles.allowed) choosing = true else finish()
     }
 
     // The colours the dialog does not name itself: the press of a finger, and words without a colour of their own.
@@ -127,26 +122,35 @@ class FileDialogActivity : ComponentActivity() {
         onDismiss = ::finish, wide = true,
         title = stringResource(R.string.sk_files_access), icon = Icons.Rounded.Folder, iconTint = SkUi.color(SkRole.FILE_DIRECTORY),
         buttons = {
-            SkPill(stringResource(R.string.sk_files_access_no)) { refuse() }
+            SkPill(stringResource(R.string.sk_files_access_later)) { finish() }
             SkPill(stringResource(R.string.sk_files_access_yes), main = true, opens = true) {
                 asking = false
                 onAccessPage = true
-                if (!FilesAccess.openPage(this@FileDialogActivity)) refuse()
+                if (!FilesAccess.openPage(this@FileDialogActivity)) {
+                    toast(R.string.system_service_disabled)
+                    finish()
+                }
             }
         },
     ) { Text(stringResource(R.string.sk_files_access_why)) }
 
-    private fun refuse() {
-        asking = false
-        onAccessPage = false
-        FilesAccess.keepRefused(this)
-        runCatching { systemPicker.launch(systemPicker(this, mode, start, kind, name, several)) }.onFailure { finish() }
-    }
-
     private fun answer(picked: List<Uri>) {
+        if (intent.getBooleanExtra(EXTRA_SOUND, false)) return answerSound(File(picked.first().path!!))
         // as text, not as the intent's data: a "file:" address there is refused by the platform
         setResult(RESULT_OK, Intent().putExtra(EXTRA_PICKED, picked.map { it.toString() }.toTypedArray()))
         finish()
+    }
+
+    // A ringtone or an alarm is played by other parts of the phone too, which cannot read a "file:" address of ours: the sound
+    // goes out under its address in the phone's media list, as the intent's data, where the callers have always read it.
+    private fun answerSound(sound: File) {
+        choosing = false
+        MediaScannerConnection.scanFile(applicationContext, arrayOf(sound.path), null) { _, at ->
+            runOnUiThread {
+                if (at == null) toast(R.string.unknown_error_occurred) else setResult(RESULT_OK, Intent().setData(at))
+                finish()
+            }
+        }
     }
 
     companion object {
@@ -159,12 +163,11 @@ class FileDialogActivity : ComponentActivity() {
         private const val EXTRA_START = "start"
         private const val EXTRA_NAME = "name"
         private const val EXTRA_SEVERAL = "several"
+        private const val EXTRA_SOUND = "sound"
 
-        /**
-         * Whether our dialog is the one to open: it has the access to all files, or may still ask for it. An app that does not
-         * declare the access in its manifest cannot be given it: there Android's picker comes at once.
-         */
-        internal fun serves(context: Context): Boolean = SkFiles.allowed || FilesAccess.declared(context) && !FilesAccess.refused(context)
+        /** For a ringtone or an alarm. Started for a result; the sound's "content:" address is the data of the answer. */
+        internal fun sound(context: Context, @StringRes what: Int): Intent =
+            intent(context, SkFileMode.OPEN, what, null, SkFileKind.SOUND).putExtra(EXTRA_SOUND, true)
 
         internal fun intent(
             context: Context,

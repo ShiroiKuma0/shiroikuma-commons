@@ -27,8 +27,6 @@ private const val SETTLED_MS = 600L
 
 /** “All files access” (MANAGE_EXTERNAL_STORAGE), which the file dialog needs and only the app itself can declare. */
 object FilesAccess {
-    private const val KEY_REFUSED = "access_refused"
-
     val granted: Boolean get() = SkFiles.allowed
 
     /**
@@ -57,13 +55,6 @@ object FilesAccess {
     internal fun declared(context: Context): Boolean = isRPlus() && runCatching {
         context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
     }.getOrNull().orEmpty().contains(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
-
-    private fun prefs(context: Context) = context.getSharedPreferences(SkUi.DIALOG_PREFS, Context.MODE_PRIVATE)
-
-    /** Asked and not given: Android's picker comes from then on, until the access is there. */
-    internal fun refused(context: Context) = prefs(context).getBoolean(KEY_REFUSED, false)
-
-    internal fun keepRefused(context: Context) = prefs(context).edit().putBoolean(KEY_REFUSED, true).apply()
 
     /** Lives as long as one start of the screen: through a fold or a turn, not longer. */
     internal class Start : ViewModel() {
@@ -118,10 +109,7 @@ object FilesAccess {
                 view.root, builder, titleText = activity.getString(R.string.sk_files_access), cancelOnTouchOutside = false
             ) { opened ->
                 dialog = opened
-                opened.setOnDismissListener {
-                    start.asked = true
-                    keepRefused(activity)
-                }
+                opened.setOnDismissListener { start.asked = true }
             }
         }
 

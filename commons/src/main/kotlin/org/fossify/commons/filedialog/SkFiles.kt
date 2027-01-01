@@ -23,7 +23,7 @@ import org.fossify.commons.R
 /**
  * The files outside the app's own room. A directory is named by an address in one of two forms, and everything here takes
  * both: "file://…", a real path, as the app's own file dialog gives it ([SkFileDialog]), and "content://…/tree/…", as
- * Android's picker gives it where the access to all files is refused — or gave it before the app had a dialog of its own.
+ * Android's picker gave it before the app had a dialog of its own.
  */
 object SkFiles {
     private const val PROVIDER = "com.android.externalstorage.documents"

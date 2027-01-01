@@ -19,7 +19,6 @@ import org.fossify.commons.filedialog.OpenFile
 import org.fossify.commons.filedialog.OpenRequest
 import org.fossify.commons.filedialog.SkFileKind
 import org.fossify.commons.helpers.MyContextWrapper
-import org.fossify.commons.helpers.OwnShareDialog
 import org.fossify.commons.helpers.isTiramisuPlus
 
 /**
@@ -119,14 +118,12 @@ class ShareDialogActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    internal companion object : OwnShareDialog {
+    internal companion object {
         private const val EXTRA_SEND = "send"
         private const val KEY_APP = "picking_from"
         private const val KEY_ADDING = "adding"
 
-        override fun share(activity: Activity, send: Intent): Boolean {
+        fun share(activity: Activity, send: Intent) =
             activity.startActivity(Intent(activity, ShareDialogActivity::class.java).putExtra(EXTRA_SEND, send))
-            return true
-        }
     }
 }

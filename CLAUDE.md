@@ -371,32 +371,31 @@ margin on every side (set in an attach listener — the layout params exist only
 parent). Apps call nothing. Under `BaseConfig.pillDialogButtons` only. Not checked on a device.
 **Re-apply when rebasing.**
 
-## The app's own file and share dialogs (`7.1.3-sk7`, 2026-12-31)
+## Only the dialogs of the commons (`7.1.3-sk11`, 2027-01-01)
 
-`helpers/OwnDialogs.kt`: the app sets `OwnDialogs.files` (`OwnFileDialog`: intents for saving and opening,
-started for a result, and `picked` to read it) and `OwnDialogs.share` (`OwnShareDialog`) in its
-`Application.onCreate`. Null, a null intent, `false` or an exception: Android's picker or sheet, as in stock.
+白い熊: “I want Commons to use our black-yellow file and share dialogs only. All the apps depending on commons - they
+should use these commons dialogs only, no system etc. dialogs.” So:
 
-- `ManageBlockedNumbersActivity` saves and opens through it; `ExportBlockedNumbersDialog` is skipped then.
-- **Every share of the commons goes through `Activity.openShare`** (`extensions/Activity.kt`): “Invite friends”,
-  `shareTextIntent`, `sharePathIntent`, `sharePathsIntent`. Never call `createChooser` for a share elsewhere.
-- `AboutActivity` is not a `BaseSimpleActivity`; the share hook gets a plain `Activity`.
-- Still Android's picker: `SelectAlarmSoundDialog` (it needs a persistable permission, which a `file:` address
-  cannot carry), and the directory-access requests, which are permission grants, not choices.
+- **The file dialog and the share dialog below always open**, whatever `BaseConfig.pillDialogButtons` says. The hook for an
+  app's own dialogs (`OwnDialogs`, `sk7`–`sk10`), `ExportSettingsDialog` and `ExportBlockedNumbersDialog` are gone.
+- **Without the access to all files** the file dialog asks for it, every time; “Not now” chooses nothing. Android's picker
+  never steps in. Below Android 11 that access does not exist, so there no file can be chosen.
+- **Every share of the commons goes through `Activity.openShare(send)`**: “Invite friends”, `shareTextIntent`,
+  `sharePathIntent`, `sharePathsIntent`. Never call `createChooser` for a share.
+- `SelectAlarmSoundDialog` opens the file dialog too (`FileDialogActivity.sound`). The answer carries the sound's `content:`
+  address in the phone's media list as its data, because a ringtone is played by other processes.
+- Still Android's, being neither file nor share dialogs: the directory-access requests (permission grants), and the choice of
+  an app for “Open with”, “Edit with”, “Set as” and an e-mail.
 
-白い熊 decided on 2026-12-31 that both dialogs are to live in the commons as well; the hook stays, for an app
-with its own. **Re-apply when rebasing.**
+**Re-apply when rebasing.**
 
 ## The file dialog and the share dialog (`7.1.3-sk8`)
 
 Ported from 白い熊 電話 +137; the form is the global skill “black-yellow-theme”, sections “File dialog” and “Share
 dialog”. The five apps built on the commons take both from here and keep no copy.
 
-- `OwnDialogs.filesFor` / `shareFor` decide: the app's own hook, else the commons' dialog under
-  `BaseConfig.pillDialogButtons`, else null (Android's).
 - **`filedialog/`** (Compose): `FileDialogActivity` is see-through, never rebuilt on a fold or turn, and answers with
-  text extras, because the platform refuses a `file:` address as intent data. When Android's picker steps in, its
-  result intent is handed on **as it came**: the right to the file ends with the activity that received it.
+  text extras, because the platform refuses a `file:` address as intent data.
   `SkTagNames.kt` is ported from 書類管理 and is never written anew. `SkRole` maps the sister apps' role names to
   `UiRole`; add a colour in `UiRoles.kt`, never there.
 - **`FilesAccess.askAtStart`**: one call in the first screen's `onCreate`. A `ViewModel` holds “asked”, so a fold does not ask

@@ -249,7 +249,7 @@ class AboutActivity : BaseComposeActivity() {
             putExtra(EXTRA_TEXT, text)
             type = "text/plain"
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            openShare(this, R.string.invite_via)
+            openShare(this)
         }
     }
 

@@ -69,7 +69,6 @@ import org.fossify.commons.helpers.MyContentProvider.MY_CONTENT_URI
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_SDK_30
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_OTG
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_SD
-import org.fossify.commons.helpers.OwnDialogs
 import org.fossify.commons.helpers.PERMISSION_CALL_PHONE
 import org.fossify.commons.helpers.PERMISSION_READ_STORAGE
 import org.fossify.commons.helpers.PROTECTION_FINGERPRINT
@@ -90,6 +89,7 @@ import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.Release
 import org.fossify.commons.views.MyTextView
+import org.fossify.commons.sharedialog.ShareDialogActivity
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -397,35 +397,17 @@ fun Activity.launchAppRatingPage() {
 }
 
 /**
- * Fork (sk7): every share goes through here, an app's own too — the share dialog ([OwnDialogs] says which one),
- * or Android's sheet with [title] over it. [send] is an ACTION_SEND or ACTION_SEND_MULTIPLE, not a chooser around one.
+ * Fork (sk7): every share goes through here, an app's own too: the share dialog of the commons, never Android's sheet
+ * (白い熊, 2027-01-01). [send] is an ACTION_SEND or ACTION_SEND_MULTIPLE, not a chooser around one.
  */
-fun Activity.openShare(send: Intent, title: Int = R.string.share_via) {
-    val own = OwnDialogs.shareFor(this) ?: return openShareSheet(send, title)
+fun Activity.openShare(send: Intent) {
     runOnUiThread {
         if (isFinishing || isDestroyed) return@runOnUiThread
-        val shown = try {
-            own.share(this, send)
-        } catch (e: Exception) {
-            false
+        try {
+            ShareDialogActivity.share(this, send)
+        } catch (e: RuntimeException) {
+            if (e.cause is TransactionTooLargeException) toast(R.string.maximum_share_reached) else showErrorToast(e)
         }
-        if (!shown) openShareSheet(send, title)
-    }
-}
-
-private fun Activity.openShareSheet(send: Intent, title: Int) {
-    try {
-        startActivity(Intent.createChooser(send, getString(title)))
-    } catch (e: ActivityNotFoundException) {
-        toast(R.string.no_app_found)
-    } catch (e: RuntimeException) {
-        if (e.cause is TransactionTooLargeException) {
-            toast(R.string.maximum_share_reached)
-        } else {
-            showErrorToast(e)
-        }
-    } catch (e: Exception) {
-        showErrorToast(e)
     }
 }
 

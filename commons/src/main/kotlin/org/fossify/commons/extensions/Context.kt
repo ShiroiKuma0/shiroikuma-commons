@@ -848,7 +848,8 @@ fun Context.storeNewYourAlarmSound(resultData: Intent): AlarmSound {
     baseConfig.yourAlarmSounds = Gson().toJson(yourAlarmSounds)
 
     val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-    contentResolver.takePersistableUriPermission(uri, takeFlags)
+    // Fork (sk11): a sound out of our own file dialog has its address in the phone's media list, which has no such right to keep
+    runCatching { contentResolver.takePersistableUriPermission(uri, takeFlags) }
 
     return newAlarmSound
 }

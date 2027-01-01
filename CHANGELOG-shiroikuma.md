@@ -4,6 +4,21 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk11 — 2027-01-01
+
+### 白い熊 Commons
+
+- **Only the file dialog and the share dialog of the commons are used.** They always open, also with the pill-shaped dialog buttons switched off. Android's file picker and share sheet no longer come in their place.
+- **Without the access to all files** the file dialog asks for it each time something is saved or opened. “Not now” closes it, and nothing is chosen. Below Android 11, which has no such access, no file can be chosen.
+- **A sound of one's own** for a ringtone or a reminder is chosen in the file dialog too. The app gets its address in the phone's media list.
+- **The Japanese title of the access request** is the short 「全ファイルへのアクセス」.
+- Removed: `OwnDialogs` with `OwnFileDialog`, `OwnFileRequest` and `OwnShareDialog`, `ExportSettingsDialog`, `ExportBlockedNumbersDialog`, the string `sk_files_access_no`, and the second argument of `openShare`. An app that used one of them drops it.
+- Published as `org.fossify:commons:7.1.3-sk11`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk10 — 2027-01-01
 
 ### 白い熊 Commons
