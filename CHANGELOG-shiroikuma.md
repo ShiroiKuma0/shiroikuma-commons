@@ -4,11 +4,13 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
-## 7.1.3-sk10 — not published yet
+## 7.1.3-sk10 — 2027-01-01
 
 ### 白い熊 Commons
 
 - A file out of any mail with a fixed receiver goes to a direct target with its own type. Until now only a mail of the type `message/…` was recognised; one that called itself `text/plain`, for example, passed that on.
+- Nothing to do in an app that has moved to `7.1.3-sk8` or `-sk9`: only the pin.
+- Published as `org.fossify:commons:7.1.3-sk10`.
 
 ### Upstream Fossify Commons 7.1.3
 
