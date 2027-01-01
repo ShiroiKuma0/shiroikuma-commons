@@ -5,7 +5,6 @@ import org.fossify.commons.helpers.UiRole
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
-import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentValues
@@ -36,6 +35,7 @@ import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
@@ -88,6 +88,7 @@ import org.fossify.commons.models.FileDirItem
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.Release
+import org.fossify.commons.views.FamilyTimePicker
 import org.fossify.commons.views.MyTextView
 import org.fossify.commons.sharedialog.ShareDialogActivity
 import java.io.File
@@ -1700,11 +1701,7 @@ fun Activity.showPickSecondsDialog(
             }
 
             -3 -> {
-                TimePickerDialog(
-                    this, getTimePickerDialogTheme(),
-                    { view, hourOfDay, minute -> callback(hourOfDay * -3600 + minute * -60) },
-                    curSeconds / 3600, curSeconds % 3600, baseConfig.use24HourFormat
-                ).show()
+                pickTimeOfDay(curSeconds) { hour, minute -> callback(hour * -3600 + minute * -60) }
             }
 
             else -> {
@@ -1712,6 +1709,24 @@ fun Activity.showPickSecondsDialog(
             }
         }
     }
+}
+
+// Fork (sk13): our own time picker instead of the platform's clock. A time of the day is kept as its seconds below zero (-1: no
+// reminder); where none is chosen yet, the picker begins at the present time.
+private fun Activity.pickTimeOfDay(curSeconds: Int, callback: (hour: Int, minute: Int) -> Unit) {
+    val picker = FamilyTimePicker(this).apply {
+        is24HourView = baseConfig.use24HourFormat
+        if (curSeconds < -1) setTime(-curSeconds / 3600, -curSeconds % 3600 / 60)
+    }
+    val pad = resources.getDimensionPixelSize(R.dimen.activity_margin)
+    val holder = FrameLayout(this).apply {
+        setPadding(pad, pad, pad, 0)
+        addView(picker)
+    }
+    getAlertDialogBuilder()
+        .setPositiveButton(R.string.ok) { _, _ -> callback(picker.hour, picker.minute) }
+        .setNegativeButton(R.string.cancel, null)
+        .apply { setupDialogStuff(holder, this) }
 }
 
 fun BaseSimpleActivity.getAlarmSounds(type: Int, callback: (ArrayList<AlarmSound>) -> Unit) {

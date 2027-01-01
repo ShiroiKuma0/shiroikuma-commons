@@ -4,6 +4,18 @@ The history of the 白い熊 fork of Fossify Commons, newest on top. A version i
 the upstream release it is built on, and our own counter on that base. Upstream Fossify Commons keeps no
 changelog file; its notes are its releases at https://github.com/FossifyOrg/Commons/releases.
 
+## 7.1.3-sk13 — 2027-01-01
+
+### 白い熊 Commons
+
+- **“During the day at hh:mm”**, a reminder's time on an all-day event or task, is chosen in our own time picker instead of Android's clock. It begins at the time already set; Android's clock did not.
+- Removed: `getTimePickerDialogTheme` and `getDatePickerDialogTheme`, which nothing uses any more.
+- Published as `org.fossify:commons:7.1.3-sk13`.
+
+### Upstream Fossify Commons 7.1.3
+
+Unchanged — the base is still `7.1.3`.
+
 ## 7.1.3-sk12 — 2027-01-01
 
 ### 白い熊 Commons

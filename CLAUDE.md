@@ -335,6 +335,9 @@ Commons tag re-applies it as a whole.**
 
 Consumers: yotehyo and messeji from `sk19`.
 
+`showPickSecondsDialog`'s “During the day at hh:mm” (all-day reminders in yotehyo) uses it from `7.1.3-sk13`; no platform
+clock or calendar is left in the commons, and `getTimePickerDialogTheme` / `getDatePickerDialogTheme` are gone.
+
 ## The blocked-numbers screen and the Compose pill menu (`7.1.3-sk3`, 2026-11-26)
 
 白い熊, on 電話's screen: “very ugly page, remove the line padding”, and both dropdowns “must respect

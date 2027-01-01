@@ -90,10 +90,6 @@ fun Context.updateTextColors(viewGroup: ViewGroup, inDialog: Boolean = false) {
     }
 }
 
-fun Context.getTimePickerDialogTheme() = R.style.MyDialogTheme
-
-fun Context.getDatePickerDialogTheme() = R.style.MyDialogTheme
-
 fun Context.getPopupMenuTheme(): Int = R.style.AppTheme_PopupMenuDarkStyle
 
 fun Context.syncGlobalConfig(callback: (() -> Unit)? = null) {
