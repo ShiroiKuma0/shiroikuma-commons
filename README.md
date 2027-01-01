@@ -4,13 +4,21 @@
 
 **The patched Fossify Commons that powers the `shiroikuma.*` app forks.**
 
-A fork of [Fossify Commons](https://github.com/FossifyOrg/Commons) with **major additions**: the anti-tamper “fake version” machinery removed entirely, fork-package compatibility fixes for renamed app ids, **every colour a role an app can set — none written in XML**, date and time pickers drawn in code, swipe to call, pill buttons and outlined switches, complete contact fields, theme-styled toasts, and no timed rating or donation prompt.
+A fork of [Fossify Commons](https://github.com/FossifyOrg/Commons) with **major additions**: the anti-tamper “fake version” machinery removed entirely, fork-package compatibility fixes for renamed app ids, **every colour a role an app can set — none written in XML**, a file dialog and a share dialog of our own, date and time pickers drawn in code, swipe to call, pill buttons and outlined switches, complete contact fields, theme-styled toasts, and no timed rating or donation prompt.
 
 Consumed from **mavenLocal** by the 白い熊 forks (denwa, messeji, renrakusaki, yotehyo, …) as `org.fossify:commons:<upstream>-skN`. Two lines are kept: `7.1.3-skN` on branch `custom`, and `6.1.6-skN` on branch `custom-6.1.6` for the apps whose upstream has not moved to Commons 7 yet.
 
-**📥 Latest release: [`7.1.3-sk6`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
+**📥 Latest release: [`7.1.3-sk10`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
 
 </div>
+
+---
+
+## 📂 A file dialog and a share dialog of our own (7.1.3-sk7–sk10)
+
+One form for saving a file, opening one or several, and choosing a directory: five looks, sorting, hidden files, and a search by name, tags and regular expression with its filters. An app uses it through the contracts `SaveFile`, `OpenFile`, `OpenFiles` and `ChooseDirectory`. It needs “All files access”, declared by the app and asked for with one call at the start (`FilesAccess.askAtStart`); without it, Android’s picker opens.
+
+The share dialog (`Activity.openShare`) shows every app as an outlined pill that can be held and moved, hidden, or given its own name, icon and colours, and it offers direct targets inside other apps. Both belong to the `pillDialogButtons` look, and an app with dialogs of its own hands them over through `OwnDialogs`.
 
 ---
 
@@ -93,7 +101,7 @@ The `-skN` suffix is the fork’s patch revision on top of an upstream tag (curr
 ./publish.sh
 ```
 
-The version is not typed: the build takes the upstream tag from git and the counter from `BUILD_NUMBER` in `gradle.properties`; `publish.sh` raises the counter and never publishes over an existing version. Consuming apps pin `commons = "7.1.3-sk6"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and `CHANGELOG-shiroikuma.md` for what each version brought.
+The version is not typed: the build takes the upstream tag from git and the counter from `BUILD_NUMBER` in `gradle.properties`; `publish.sh` raises the counter and never publishes over an existing version. Consuming apps pin `commons = "7.1.3-sk10"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and `CHANGELOG-shiroikuma.md` for what each version brought.
 
 ## Built on Fossify Commons
 
