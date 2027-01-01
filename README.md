@@ -8,17 +8,17 @@ A fork of [Fossify Commons](https://github.com/FossifyOrg/Commons) with **major 
 
 Consumed from **mavenLocal** by the 白い熊 forks (denwa, messeji, renrakusaki, yotehyo, …) as `org.fossify:commons:<upstream>-skN`. Two lines are kept: `7.1.3-skN` on branch `custom`, and `6.1.6-skN` on branch `custom-6.1.6` for the apps whose upstream has not moved to Commons 7 yet.
 
-**📥 Latest release: [`7.1.3-sk10`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
+**📥 Latest release: [`7.1.3-sk13`](https://github.com/ShiroiKuma0/shiroikuma-commons/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-commons/releases)
 
 </div>
 
 ---
 
-## 📂 A file dialog and a share dialog of our own (7.1.3-sk7–sk10)
+## 📂 A file dialog and a share dialog of our own, and no others (7.1.3-sk7–sk12)
 
-One form for saving a file, opening one or several, and choosing a directory: five looks, sorting, hidden files, and a search by name, tags and regular expression with its filters. An app uses it through the contracts `SaveFile`, `OpenFile`, `OpenFiles` and `ChooseDirectory`. It needs “All files access”, declared by the app and asked for with one call at the start (`FilesAccess.askAtStart`); without it, Android’s picker opens.
+One form for saving a file, opening one or several, and choosing a directory: five looks, sorting, hidden files, and a search by name, tags and regular expression with its filters. An app uses it through the contracts `SaveFile`, `OpenFile`, `OpenFiles` and `ChooseDirectory`. It needs “All files access”, declared by the app and asked for with one call at the start (`FilesAccess.askAtStart`); without it, the dialog asks for it each time. Android’s picker and share sheet never open.
 
-The share dialog (`Activity.openShare`) shows every app as an outlined pill that can be held and moved, hidden, or given its own name, icon and colours, and it offers direct targets inside other apps. Both belong to the `pillDialogButtons` look, and an app with dialogs of its own hands them over through `OwnDialogs`.
+The share dialog (`Activity.openShare`) shows every app as an outlined pill that can be held and moved, hidden, or given its own name, icon and colours, and it offers direct targets inside other apps. Both always open, in every app built on the library, and they follow the language chosen in the app (`AppLanguage.tag`).
 
 ---
 
@@ -34,9 +34,9 @@ Black `#000000` and yellow `#FFFF00` are only defaults. `UiRole` names every ite
 
 ---
 
-## 📅 Date and time pickers drawn in code (sk18–sk19)
+## 📅 Date and time pickers drawn in code (sk18–sk19, 7.1.3-sk13)
 
-The platform pickers take their colours from theme attributes with no setter. `FamilyDatePicker` is a month grid of our own — a ring on the chosen day, a line under today, arrow pills, a settable first day of the week, and month-only and year-only forms. `FamilyTimePicker` is two columns of digits with arrow pills that keep stepping while held, and an AM / PM pill. Every part has its own role.
+The platform pickers take their colours from theme attributes with no setter. `FamilyDatePicker` is a month grid of our own — a ring on the chosen day, a line under today, arrow pills, a settable first day of the week, and month-only and year-only forms. `FamilyTimePicker` is two columns of digits with arrow pills that keep stepping while held, and an AM / PM pill. Every part has its own role, and no clock or calendar of Android’s is left in the library.
 
 ---
 
@@ -101,7 +101,7 @@ The `-skN` suffix is the fork’s patch revision on top of an upstream tag (curr
 ./publish.sh
 ```
 
-The version is not typed: the build takes the upstream tag from git and the counter from `BUILD_NUMBER` in `gradle.properties`; `publish.sh` raises the counter and never publishes over an existing version. Consuming apps pin `commons = "7.1.3-sk10"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and `CHANGELOG-shiroikuma.md` for what each version brought.
+The version is not typed: the build takes the upstream tag from git and the counter from `BUILD_NUMBER` in `gradle.properties`; `publish.sh` raises the counter and never publishes over an existing version. Consuming apps pin `commons = "7.1.3-sk13"` in their `gradle/libs.versions.toml` (`mavenLocal()` must be in their repositories). See `CLAUDE.md` for the full patch documentation and `CHANGELOG-shiroikuma.md` for what each version brought.
 
 ## Built on Fossify Commons
 
